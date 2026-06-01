@@ -1,33 +1,32 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Viatix.API.Data;
+using Viatix.Core;
 using Viatix.Core.Entities;
 
 namespace Viatix.API.Controllers
 {
-    // [ApiController] le indica a .NET que este controlador se comportará como una API
-    [Route("api/[controller]")]
+    [Route("api/[controller]")] // Esto significa que la ruta será "api/accommodations"
     [ApiController]
     public class AccommodationsController : ControllerBase
     {
         private readonly ViatixDbContext _context;
 
+        // Inyectamos el contexto de la base de datos
         public AccommodationsController(ViatixDbContext context)
         {
             _context = context;
         }
 
-        // GET: api/Accommodations
-        // Este método devuelve la lista completa de alojamientos
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Accommodation>>> GetAccommodations()
         {
-            
             return await _context.Accommodations.ToListAsync();
         }
-
-        // GET: api/Accommodations/5
-        // Este método devuelve un solo alojamiento por su ID
+        // 2. GET: api/accommodations/5 (Obtener uno específico)
         [HttpGet("{id}")]
         public async Task<ActionResult<Accommodation>> GetAccommodation(int id)
         {
@@ -35,10 +34,73 @@ namespace Viatix.API.Controllers
 
             if (accommodation == null)
             {
-                return NotFound();
+                return NotFound(); // Retorna un error 404 si no existe
             }
 
             return accommodation;
+        }
+
+        // 3. POST: api/accommodations (Crear nuevo)
+        [HttpPost]
+        public async Task<ActionResult<Accommodation>> PostAccommodation(Accommodation accommodation)
+        {
+            _context.Accommodations.Add(accommodation);
+            await _context.SaveChangesAsync(); // Guarda los cambios en la BD física
+
+            // Retorna un código 201 (Creado) y la URL para consultar el nuevo recurso
+            return CreatedAtAction(nameof(GetAccommodation), new { id = accommodation.Id }, accommodation);
+        }
+
+        // 4. PUT: api/accommodations/5 (Actualizar existente)
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutAccommodation(int id, Accommodation accommodation)
+        {
+            if (id != accommodation.Id)
+            {
+                return BadRequest(); // Error 400 si los IDs no coinciden
+            }
+
+            _context.Entry(accommodation).State = EntityState.Modified;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!AccommodationExists(id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+
+            return NoContent(); // Código 204 (Éxito, sin contenido que devolver)
+        }
+
+        // 5. DELETE: api/accommodations/5 (Eliminar)
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteAccommodation(int id)
+        {
+            var accommodation = await _context.Accommodations.FindAsync(id);
+            if (accommodation == null)
+            {
+                return NotFound();
+            }
+
+            _context.Accommodations.Remove(accommodation);
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
+
+        // Método auxiliar para comprobar si existe en la BD
+        private bool AccommodationExists(int id)
+        {
+            return _context.Accommodations.Any(e => e.Id == id);
         }
     }
 }

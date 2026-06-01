@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Viatix.Core.Entities
+﻿namespace Viatix.Core.Entities
 {
     public class Accommodation
     {
@@ -10,6 +6,7 @@ namespace Viatix.Core.Entities
         public string Name { get; set; }
         public string Location { get; set; }
         public decimal PricePerNight { get; set; }
-        public string ImageUrl { get; set; } = string.Empty;
+        public string ImageUrl { get; set; }
+        public string DeepLinkUrl { get; set; }
     }
 }

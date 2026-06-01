@@ -1,16 +1,25 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System.ComponentModel.DataAnnotations;
 
 namespace Viatix.Core.Entities
 {
     public class Trip
     {
+        [Key] // Llave primaria explícita
         public int Id { get; set; }
-        public string Name { get; set; }
+
+        [Required]
+        [StringLength(150)]
         public string Destination { get; set; }
+
+        [Required]
         public DateTime StartDate { get; set; }
+
+        [Required]
         public DateTime EndDate { get; set; }
-        public decimal TotalBudget { get; set; }
+
+        [Required]
+        [StringLength(50)]
+        public string Status { get; set; } // Ejemplo: "Planificado", "En Curso", "Completado"
     }
 }
