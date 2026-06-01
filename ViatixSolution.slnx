@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Viatix.API/Viatix.API.csproj" />
+  <Project Path="Viatix.Core/Viatix.Core.csproj" />
+  <Project Path="Viatix.Mobile/Viatix.Mobile.csproj" />
+  <Project Path="Viatix.Web/Viatix.Web.csproj" />
+</Solution>
