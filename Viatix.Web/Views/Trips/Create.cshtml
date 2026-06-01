@@ -1,0 +1,45 @@
+﻿@model Viatix.Core.Entities.Trip
+
+@{
+    ViewData["Title"] = "Planificar Viaje";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Planificar Nuevo Destino</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        <div class="mb-3">
+                            <label asp-for="Destination" class="form-label">Destino</label>
+                            <input asp-for="Destination" class="form-control" placeholder="Ej. New York, USA" required />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="StartDate" class="form-label">Fecha de Inicio</label>
+                            <input asp-for="StartDate" class="form-control" type="date" required />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="EndDate" class="form-label">Fecha de Finalización</label>
+                            <input asp-for="EndDate" class="form-control" type="date" required />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Status" class="form-label">Estado Inicial</label>
+                            <select asp-for="Status" class="form-select">
+                                <option value="Planificado">Planificado</option>
+                                <option value="En Curso">En Curso</option>
+                                <option value="Completado">Completado</option>
+                            </select>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a asp-action="Index" class="btn btn-secondary me-md-2">Cancelar</a>
+                            <button type="submit" class="btn btn-success">Guardar Viaje</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+﻿@model IEnumerable<Viatix.Core.Entities.Transport>
+
+@{
+    ViewData["Title"] = "Logística de Transporte";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Gestión de Transporte e Itinerarios</h2>
+        <a asp-action="Create" class="btn btn-dark">+ Agregar Opción de Transporte</a>
+    </div>
+
+    <div class="row">
+        @if (!Model.Any())
+        {
+            <div class="col-12">
+                <div class="alert alert-secondary text-center py-4" role="alert">
+                    No se han registrado itinerarios o cotizaciones de transporte aún.
+                </div>
+            </div>
+        }
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between">
+                        <span>@item.Type</span>
+                        <span class="fw-bold text-warning">$@item.Price.ToString("N2")</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title text-muted">@item.Provider</h5>
+                        <p class="card-text mb-1">
+                            <strong>🕒 Salida:</strong> @item.DepartureTime.ToString("dd/MM/yyyy HH:mm")
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 text-end pb-3">
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Remover</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

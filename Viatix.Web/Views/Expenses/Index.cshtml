@@ -1,0 +1,55 @@
+﻿@model IEnumerable<Viatix.Core.Entities.Expense>
+
+@{
+    ViewData["Title"] = "Gastos y Finanzas";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Control de Gastos Consolidados</h2>
+        <a asp-action="Create" class="btn btn-primary">+ Registrar Nuevo Gasto</a>
+    </div>
+
+    <div class="alert alert-info shadow-sm mb-4">
+        <h5>
+            💰 Total de Gastos Registrados:
+            <strong>$@Model.Sum(e => e.Amount).ToString("N2")</strong>
+        </h5>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Descripción</th>
+                        <th>Monto</th>
+                        <th>Fecha</th>
+                        <th>Pagado Por</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No hay gastos registrados en este viaje aún.</td>
+                        </tr>
+                    }
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><strong>@item.Description</strong></td>
+                            <td class="text-danger fw-bold">$@item.Amount.ToString("N2")</td>
+                            <td>@item.Date.ToString("dd/MM/yyyy")</td>
+                            <td><span class="badge bg-secondary">@item.PaidBy</span></td>
+                            <td class="text-center">
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
