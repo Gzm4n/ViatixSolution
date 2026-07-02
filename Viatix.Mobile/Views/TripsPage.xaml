@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Viatix.Mobile.Views.TripsPage"
+             Title="✈️ Mis Viajes"
+             BackgroundColor="#F8F9FA">
+
+    <Grid RowDefinitions="Auto, *">
+        <!-- Banner de Alerta en tiempo real de SignalR -->
+        <Frame x:Name="NotificationBanner" Grid.Row="0" Margin="15,10,15,5" Padding="15,10" BackgroundColor="#E8F0FE" BorderColor="#0D6EFD" CornerRadius="10" IsVisible="False">
+            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                <Label Text="🔔" FontSize="18" VerticalOptions="Center" />
+                <Label x:Name="NotificationLabel" Text="Nueva notificación" TextColor="#0D6EFD" FontAttributes="Bold" VerticalOptions="Center" LineBreakMode="WordWrap" WidthRequest="280" />
+            </HorizontalStackLayout>
+        </Frame>
+
+        <!-- Contenedor Principal -->
+        <RefreshView x:Name="TripsRefreshView" Grid.Row="1" Refreshing="OnRefreshTrips">
+            <CollectionView x:Name="TripsCollectionView" Margin="15" SelectionMode="Single" SelectionChanged="OnTripSelected">
+                <CollectionView.Header>
+                    <Grid ColumnDefinitions="*, Auto" Margin="0,0,0,15">
+                        <Label Grid.Column="0" Text="Viajes planificados" FontSize="20" FontAttributes="Bold" TextColor="#212529" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="➕ Planificar" Clicked="OnAddTripClicked" BackgroundColor="#198754" TextColor="White" CornerRadius="8" HeightRequest="40" Padding="10,0" />
+                    </Grid>
+                </CollectionView.Header>
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="30" Spacing="15" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="🏖️" FontSize="48" HorizontalOptions="Center" />
+                        <Label Text="Aún no tienes viajes registrados." FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label Text="Planifica tu primera aventura con el botón de arriba." TextColor="#6C757D" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Margin="0,0,0,12" Padding="15" BorderColor="#DEE2E6" CornerRadius="12" BackgroundColor="White" HasShadow="False">
+                            <Grid RowDefinitions="Auto, Auto" ColumnDefinitions="*, Auto">
+                                <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="4">
+                                    <Label Text="{Binding Destination, StringFormat='📍 {0}'}" FontSize="18" FontAttributes="Bold" TextColor="#0D6EFD" />
+                                    <Label Text="{Binding StartDate, StringFormat='📅 Inicio: {0:dd/MM/yyyy}'}" FontSize="14" TextColor="#6C757D" />
+                                    <Label Text="{Binding EndDate, StringFormat='📅 Fin: {0:dd/MM/yyyy}'}" FontSize="14" TextColor="#6C757D" />
+                                </VerticalStackLayout>
+                                <Frame Grid.Row="0" Grid.Column="1" Padding="8,4" CornerRadius="15" BorderColor="Transparent" BackgroundColor="#E8F0FE" VerticalOptions="Start" HorizontalOptions="End">
+                                    <Label Text="{Binding Status}" FontSize="12" FontAttributes="Bold" TextColor="#0D6EFD" />
+                                </Frame>
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

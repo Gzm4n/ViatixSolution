@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using Viatix.Web.Models;
+using Microsoft.AspNetCore.Http;
 
 namespace Viatix.Web.Controllers
 {
@@ -8,7 +9,12 @@ namespace Viatix.Web.Controllers
     {
         public IActionResult Index()
         {
-            return View();
+            var token = HttpContext.Session.GetString("JWToken");
+            if (string.IsNullOrEmpty(token))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+            return RedirectToAction("Index", "Trips");
         }
 
         public IActionResult Privacy()

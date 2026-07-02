@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace Viatix.Core.Entities
@@ -21,5 +21,8 @@ namespace Viatix.Core.Entities
         [Required]
         [StringLength(50)]
         public string Status { get; set; } // Ejemplo: "Planificado", "En Curso", "Completado"
+
+        [StringLength(10)]
+        public string? InviteCode { get; set; }
     }
 }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Viatix.Mobile.Views.AboutPage"
+             Title="Acerca de Viatix"
+             BackgroundColor="#F8F9FA">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="30" Spacing="20" HorizontalOptions="Center" VerticalOptions="Center">
+            <Label Text="Viatix App" FontSize="28" FontAttributes="Bold" HorizontalOptions="Center" TextColor="#0D6EFD" />
+            <Label Text="Versión 1.0.0" FontSize="14" TextColor="#6C757D" HorizontalOptions="Center" />
+
+            <Frame BorderColor="#DEE2E6" CornerRadius="10" Padding="15" BackgroundColor="White" HasShadow="False" WidthRequest="320">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Planificador de Viajes Grupal DSS" FontAttributes="Bold" FontSize="16" HorizontalOptions="Center" />
+                    <Label Text="Desarrollado para Programación IV (UDLA)." FontSize="14" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                    <Label Text="Autores: Lia Guzmán &amp; Eduardo Larrea" FontSize="12" FontAttributes="Italic" TextColor="#6C757D" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Button Text="Cerrar Sesión" Clicked="OnLogoutClicked" BackgroundColor="#DC3545" TextColor="White" CornerRadius="10" WidthRequest="200" HeightRequest="45" Margin="0,20,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

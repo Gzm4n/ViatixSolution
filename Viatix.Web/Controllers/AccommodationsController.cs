@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Viatix.Core.Entities;
 using Viatix.Web.Services;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 
 namespace Viatix.Web.Controllers
 {
@@ -16,6 +17,16 @@ namespace Viatix.Web.Controllers
         public AccommodationsController(ApiService apiService)
         {
             _apiService = apiService;
+        }
+
+        public override void OnActionExecuting(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context)
+        {
+            var token = HttpContext.Session.GetString("JWToken");
+            if (string.IsNullOrEmpty(token))
+            {
+                context.Result = RedirectToAction("Login", "Account");
+            }
+            base.OnActionExecuting(context);
         }
 
         // 1. GET: Mostrar la lista de todos los alojamientos

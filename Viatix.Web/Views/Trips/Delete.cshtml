@@ -1,0 +1,46 @@
+@model Viatix.Core.Entities.Trip
+
+@{
+    ViewData["Title"] = "Eliminar Viaje";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">¿Estás seguro de que deseas eliminar este viaje?</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-danger fw-bold">Esta acción no se puede deshacer. Se eliminarán permanentemente todos los gastos y transportes asociados.</p>
+                    <hr />
+                    <dl class="row">
+                        <dt class="col-sm-4">Destino</dt>
+                        <dd class="col-sm-8">📍 @Model.Destination</dd>
+
+                        <dt class="col-sm-4">Fecha de Inicio</dt>
+                        <dd class="col-sm-8">📅 @Model.StartDate.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-4">Fecha de Fin</dt>
+                        <dd class="col-sm-8">📅 @Model.EndDate.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-4">Estado</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge @(Model.Status == "Planificado" ? "bg-info" : Model.Status == "En Curso" ? "bg-warning" : "bg-success")">
+                                @Model.Status
+                            </span>
+                        </dd>
+                    </dl>
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-danger">Eliminar Definitivamente</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

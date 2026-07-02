@@ -1,14 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Viatix.API.Data; // Ajusta según dónde esté tu ViatixDbContext
 using Viatix.Core.Entities;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Viatix.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class TripsController : ControllerBase
     {
         private readonly ViatixDbContext _context;

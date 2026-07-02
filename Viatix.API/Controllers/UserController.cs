@@ -1,12 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Viatix.API.Data;
 using Viatix.Core.DTOs;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Viatix.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class UsersController : ControllerBase
     {
         private readonly ViatixDbContext _context;

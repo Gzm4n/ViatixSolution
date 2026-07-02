@@ -1,22 +1,27 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Viatix.API.Data;
 using Viatix.Core;
 using Viatix.Core.Entities;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Viatix.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class TransportsController : ControllerBase
     {
         private readonly ViatixDbContext _context;
+        private readonly Microsoft.AspNetCore.SignalR.IHubContext<Viatix.API.Hubs.NotificationHub> _hubContext;
 
-        public TransportsController(ViatixDbContext context)
+        public TransportsController(ViatixDbContext context, Microsoft.AspNetCore.SignalR.IHubContext<Viatix.API.Hubs.NotificationHub> hubContext)
         {
             _context = context;
+            _hubContext = hubContext;
         }
 
         // GET: api/transports
@@ -41,7 +46,33 @@ namespace Viatix.API.Controllers
         {
             _context.Transports.Add(transport);
             await _context.SaveChangesAsync();
+
+            // Emitir alerta a través del Hub
+            await _hubContext.Clients.Group($"Trip_{transport.TripId}")
+                .SendAsync("ReceiveNotification", $"🚌 Nuevo itinerario: {transport.Type} por {transport.Provider} (${transport.Price:N2})");
+
             return CreatedAtAction(nameof(GetTransport), new { id = transport.Id }, transport);
+        }
+
+        // PUT: api/transports/5
+        [HttpPut("{id}")]
+        public async Task<IActionResult> PutTransport(int id, Transport transport)
+        {
+            if (id != transport.Id) return BadRequest();
+
+            _context.Entry(transport).State = EntityState.Modified;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!_context.Transports.Any(e => e.Id == id)) return NotFound();
+                else throw;
+            }
+
+            return NoContent();
         }
 
         // DELETE: api/transports/5

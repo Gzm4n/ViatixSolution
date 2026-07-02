@@ -1,0 +1,55 @@
+@model Viatix.Core.DTOs.UserLoginDto
+
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                <div class="card-header bg-primary text-white text-center py-4 border-0">
+                    <h3 class="fw-bold mb-0">Viatix</h3>
+                    <p class="mb-0 text-white-50">Gestiona tus viajes grupales en un solo lugar</p>
+                </div>
+                <div class="card-body p-4 bg-white">
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success rounded-3 mb-3" role="alert">
+                            @TempData["SuccessMessage"]
+                        </div>
+                    }
+
+                    <form asp-action="Login" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="text-danger mb-3" asp-validation-summary="ModelOnly"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-bold text-muted small">Correo Electrónico</label>
+                            <input asp-for="Email" class="form-control form-control-lg rounded-3 border-2" type="email" placeholder="nombre@ejemplo.com" required />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between">
+                                <label asp-for="Password" class="form-label fw-bold text-muted small">Contraseña</label>
+                            </div>
+                            <input asp-for="Password" class="form-control form-control-lg rounded-3 border-2" type="password" placeholder="••••••••" required />
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fw-bold shadow-sm mb-3">
+                            Ingresar a Viatix
+                        </button>
+
+                        <div class="text-center mt-3">
+                            <span class="text-muted small">¿No tienes cuenta?</span>
+                            <a asp-action="Register" class="text-primary fw-bold small text-decoration-none ms-1">Regístrate gratis</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

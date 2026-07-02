@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,11 +6,13 @@ using System.Threading.Tasks;
 using Viatix.API.Data;
 using Viatix.Core;
 using Viatix.Core.Entities;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Viatix.API.Controllers
 {
     [Route("api/[controller]")] // Esto significa que la ruta será "api/accommodations"
     [ApiController]
+    [Authorize]
     public class AccommodationsController : ControllerBase
     {
         private readonly ViatixDbContext _context;

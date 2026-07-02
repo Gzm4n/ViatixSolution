@@ -38,6 +38,9 @@ namespace Viatix.API.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsSelected")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Location")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -49,7 +52,12 @@ namespace Viatix.API.Migrations
                     b.Property<decimal>("PricePerNight")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("TripId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("TripId");
 
                     b.ToTable("Accommodations");
 
@@ -57,29 +65,35 @@ namespace Viatix.API.Migrations
                         new
                         {
                             Id = 1,
-                            DeepLinkUrl = "https://www.booking.com",
-                            ImageUrl = "https://via.placeholder.com/150",
-                            Location = "Quito",
-                            Name = "Hotel Quito Elegante",
-                            PricePerNight = 120.50m
+                            DeepLinkUrl = "https://www.airbnb.com",
+                            ImageUrl = "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=500",
+                            IsSelected = true,
+                            Location = "Miami",
+                            Name = "Loft Moderno Downtown",
+                            PricePerNight = 120.50m,
+                            TripId = 1
                         },
                         new
                         {
                             Id = 2,
                             DeepLinkUrl = "https://www.booking.com",
-                            ImageUrl = "https://via.placeholder.com/150",
-                            Location = "Cuenca",
+                            ImageUrl = "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=500",
+                            IsSelected = false,
+                            Location = "Miami Beach",
                             Name = "Hostal El Viajero",
-                            PricePerNight = 45.00m
+                            PricePerNight = 45.00m,
+                            TripId = 1
                         },
                         new
                         {
                             Id = 3,
                             DeepLinkUrl = "https://www.booking.com",
-                            ImageUrl = "https://via.placeholder.com/150",
-                            Location = "Galápagos",
-                            Name = "Viatix Resort",
-                            PricePerNight = 350.00m
+                            ImageUrl = "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=500",
+                            IsSelected = false,
+                            Location = "Key Biscayne",
+                            Name = "Villa Resort Playa",
+                            PricePerNight = 350.00m,
+                            TripId = 1
                         });
                 });
 
@@ -115,6 +129,44 @@ namespace Viatix.API.Migrations
                     b.HasIndex("TripId");
 
                     b.ToTable("Expenses");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Amount = 450.00m,
+                            Date = new DateTime(2026, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Vuelo BOG -> MIA (Sarah)",
+                            PaidBy = "Sarah M.",
+                            TripId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Amount = 480.00m,
+                            Date = new DateTime(2026, 5, 16, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Depósito Airbnb",
+                            PaidBy = "John D.",
+                            TripId = 1
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Amount = 180.00m,
+                            Date = new DateTime(2026, 5, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Cena Grupal - La Piccola",
+                            PaidBy = "Sarah M.",
+                            TripId = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Amount = 280.00m,
+                            Date = new DateTime(2026, 5, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "Renta de Auto (Hertz)",
+                            PaidBy = "Emma L.",
+                            TripId = 1
+                        });
                 });
 
             modelBuilder.Entity("Viatix.Core.Entities.Transport", b =>
@@ -149,6 +201,35 @@ namespace Viatix.API.Migrations
                     b.HasIndex("TripId");
 
                     b.ToTable("Transports");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            DepartureTime = new DateTime(2026, 5, 15, 8, 30, 0, 0, DateTimeKind.Unspecified),
+                            Price = 450.00m,
+                            Provider = "Avianca",
+                            TripId = 1,
+                            Type = "Avión (BOG -> MIA)"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            DepartureTime = new DateTime(2026, 5, 18, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            Price = 35.00m,
+                            Provider = "Greyhound",
+                            TripId = 1,
+                            Type = "Bus (Miami -> Orlando)"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            DepartureTime = new DateTime(2026, 5, 20, 17, 0, 0, 0, DateTimeKind.Unspecified),
+                            Price = 280.00m,
+                            Provider = "Hertz",
+                            TripId = 1,
+                            Type = "Auto (Aeropuerto Orlando)"
+                        });
                 });
 
             modelBuilder.Entity("Viatix.Core.Entities.Trip", b =>
@@ -167,6 +248,10 @@ namespace Viatix.API.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("InviteCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
 
@@ -178,6 +263,44 @@ namespace Viatix.API.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Trips");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Destination = "Miami, USA",
+                            EndDate = new DateTime(2026, 5, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            StartDate = new DateTime(2026, 5, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Status = "Planificado"
+                        });
+                });
+
+            modelBuilder.Entity("Viatix.Core.Entities.TripMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TripMembers");
                 });
 
             modelBuilder.Entity("Viatix.Core.Entities.User", b =>
@@ -209,6 +332,15 @@ namespace Viatix.API.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Viatix.Core.Entities.Accommodation", b =>
+                {
+                    b.HasOne("Viatix.Core.Entities.Trip", "Trip")
+                        .WithMany()
+                        .HasForeignKey("TripId");
+
+                    b.Navigation("Trip");
+                });
+
             modelBuilder.Entity("Viatix.Core.Entities.Expense", b =>
                 {
                     b.HasOne("Viatix.Core.Entities.Trip", "Trip")
@@ -229,6 +361,25 @@ namespace Viatix.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Trip");
+                });
+
+            modelBuilder.Entity("Viatix.Core.Entities.TripMember", b =>
+                {
+                    b.HasOne("Viatix.Core.Entities.Trip", "Trip")
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Viatix.Core.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Trip");
+
+                    b.Navigation("User");
                 });
 #pragma warning restore 612, 618
         }

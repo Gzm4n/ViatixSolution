@@ -1,8 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Viatix.API.Data;
 using Viatix.Core.DTOs;
 using Viatix.Core.Entities;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Configuration;
 
 namespace Viatix.API.Controllers
 {
@@ -11,11 +16,13 @@ namespace Viatix.API.Controllers
     public class AuthController : ControllerBase
     {
         private readonly ViatixDbContext _context;
+        private readonly IConfiguration _config;
 
         // Inyectamos la base de datos en el controlador
-        public AuthController(ViatixDbContext context)
+        public AuthController(ViatixDbContext context, IConfiguration config)
         {
             _context = context;
+            _config = config;
         }
 
         [HttpPost("register")]
@@ -67,8 +74,36 @@ namespace Viatix.API.Controllers
                 return BadRequest("Wrong password.");
             }
 
-            // 3. Si todo es correcto, damos la bienvenida (Más adelante añadiremos Tokens aquí)
-            return Ok(new { message = "Login successful. Welcome back, " + user.Name + "!" });
+            // 3. Generar Token JWT
+            var tokenHandler = new JwtSecurityTokenHandler();
+            var keyStr = _config["Jwt:Key"] ?? "ClaveSuperSecretaDeViatix2026!Prototipo";
+            var key = Encoding.UTF8.GetBytes(keyStr);
+            var issuer = _config["Jwt:Issuer"] ?? "ViatixAPI";
+            var audience = _config["Jwt:Audience"] ?? "ViatixClients";
+
+            var tokenDescriptor = new SecurityTokenDescriptor
+            {
+                Subject = new ClaimsIdentity(new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                    new Claim(ClaimTypes.Name, user.Name),
+                    new Claim(ClaimTypes.Email, user.Email),
+                    new Claim(ClaimTypes.Role, user.Role ?? "Traveler")
+                }),
+                Expires = DateTime.UtcNow.AddDays(7),
+                Issuer = issuer,
+                Audience = audience,
+                SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
+            };
+
+            var token = tokenHandler.CreateToken(tokenDescriptor);
+            var tokenString = tokenHandler.WriteToken(token);
+
+            return Ok(new { 
+                message = "Login successful.", 
+                token = tokenString, 
+                user = new { user.Id, user.Name, user.Email, user.Role }
+            });
         }
     }
 }

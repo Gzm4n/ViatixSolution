@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Viatix.Mobile.Views.AddTripPage"
+             Title="Planificar Nuevo Viaje"
+             BackgroundColor="#F8F9FA">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="25" Spacing="15">
+            <Label Text="Destino" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+            <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                <Entry x:Name="DestinationEntry" Placeholder="Ej. New York, USA" HeightRequest="45" Margin="10,0" />
+            </Frame>
+
+            <Label Text="Fecha de Inicio" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+            <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                <DatePicker x:Name="StartDatePicker" HeightRequest="45" Margin="10,0" />
+            </Frame>
+
+            <Label Text="Fecha de Fin" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+            <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                <DatePicker x:Name="EndDatePicker" HeightRequest="45" Margin="10,0" />
+            </Frame>
+
+            <!-- Botones -->
+            <Button Text="Guardar Viaje" Clicked="OnSaveTripClicked" BackgroundColor="#198754" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="50" Margin="0,15,0,0" />
+            <Button Text="Cancelar" Clicked="OnCancelClicked" BackgroundColor="Transparent" TextColor="#DC3545" BorderColor="#DC3545" BorderWidth="2" CornerRadius="8" HeightRequest="50" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

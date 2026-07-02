@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using Viatix.Core.Entities;
 using Viatix.Web.Services;
+using Microsoft.AspNetCore.Http;
 
 namespace Viatix.Web.Controllers
 {
@@ -13,6 +14,16 @@ namespace Viatix.Web.Controllers
         public TransportsController(ApiService apiService)
         {
             _apiService = apiService;
+        }
+
+        public override void OnActionExecuting(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context)
+        {
+            var token = HttpContext.Session.GetString("JWToken");
+            if (string.IsNullOrEmpty(token))
+            {
+                context.Result = RedirectToAction("Login", "Account");
+            }
+            base.OnActionExecuting(context);
         }
 
         // GET: Transports

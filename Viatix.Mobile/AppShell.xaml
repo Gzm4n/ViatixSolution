@@ -3,12 +3,25 @@
     x:Class="Viatix.Mobile.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:local="clr-namespace:Viatix.Mobile"
-    Title="Viatix.Mobile">
+    xmlns:views="clr-namespace:Viatix.Mobile.Views"
+    Title="Viatix"
+    FlyoutBehavior="Disabled"
+    FlyoutWidth="240"
+    Shell.NavBarHasShadow="True">
 
+    <!-- Pantalla de Login (No se muestra en menú lateral) -->
     <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+        Title="Login"
+        ContentTemplate="{DataTemplate views:LoginPage}"
+        Route="LoginPage" />
+
+    <!-- Elementos del Menú Lateral (Habilitados dinámicamente) -->
+    <FlyoutItem Title="✈️ Mis Viajes" Route="TripsPage">
+        <ShellContent ContentTemplate="{DataTemplate views:TripsPage}" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="ℹ️ Acerca de Viatix" Route="AboutPage">
+        <ShellContent ContentTemplate="{DataTemplate views:AboutPage}" />
+    </FlyoutItem>
 
 </Shell>
