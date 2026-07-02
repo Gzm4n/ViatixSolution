@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
+using Viatix.API.Data;
+using System;
 
 namespace Viatix.API.Controllers
 {
@@ -13,10 +15,108 @@ namespace Viatix.API.Controllers
     public class RecomendacionesController : ControllerBase
     {
         private readonly IConfiguration _config;
+        private readonly ViatixDbContext _context;
 
-        public RecomendacionesController(IConfiguration config)
+        public RecomendacionesController(IConfiguration config, ViatixDbContext context)
         {
             _config = config;
+            _context = context;
+        }
+
+        // POST: api/recomendaciones/planificar
+        [HttpPost("planificar")]
+        public async Task<IActionResult> PlanificarViajeIA([FromBody] PlanRequestDto req)
+        {
+            if (req == null || string.IsNullOrEmpty(req.Destination))
+            {
+                return BadRequest("Parámetros de entrada inválidos.");
+            }
+
+            // 1. Crear el Viaje de forma autónoma
+            var trip = new Viatix.Core.Entities.Trip
+            {
+                Destination = req.Destination,
+                StartDate = req.StartDate,
+                EndDate = req.EndDate,
+                Status = "Planificado con IA",
+                InviteCode = Guid.NewGuid().ToString().Substring(0, 6).ToUpper()
+            };
+
+            _context.Trips.Add(trip);
+            await _context.SaveChangesAsync(); // Guarda el viaje para obtener el Id
+
+            // Calcular noches
+            var nights = (req.EndDate - req.StartDate).Days;
+            if (nights <= 0) nights = 1;
+
+            // Segmentar el presupuesto: 40% Alojamiento, 35% Transporte, 25% Ocio/Actividades
+            var lodgingBudget = req.Budget * 0.40m;
+            var transportBudget = req.Budget * 0.35m;
+            var leisureBudget = req.Budget * 0.25m;
+
+            var pricePerNight = Math.Round(lodgingBudget / nights, 2);
+
+            // 2. Crear Propuesta de Alojamiento recomendada por la IA
+            var accommodation = new Viatix.Core.Entities.Accommodation
+            {
+                Name = $"Hotel IA: {req.Destination} Elite Resort",
+                Location = $"{req.Destination} Golden Zone",
+                PricePerNight = pricePerNight,
+                ImageUrl = "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500",
+                DeepLinkUrl = $"https://www.booking.com/searchresults.html?ss={Uri.EscapeDataString(req.Destination)}+Hotel",
+                IsSelected = true,
+                TripId = trip.Id
+            };
+            _context.Accommodations.Add(accommodation);
+
+            // 3. Crear Propuesta de Transporte de la IA
+            var transport = new Viatix.Core.Entities.Transport
+            {
+                Type = "Avión",
+                Provider = "AI Smart Flights",
+                Price = Math.Round(transportBudget, 2),
+                DepartureTime = req.StartDate.AddHours(10),
+                TripId = trip.Id
+            };
+            _context.Transports.Add(transport);
+
+            // 4. Crear Propuestas de Gastos de Ocio y Actividades
+            var expense1 = new Viatix.Core.Entities.Expense
+            {
+                Description = $"Atracción Turística Sugerida (Ocio)",
+                Amount = Math.Round(leisureBudget * 0.60m, 2),
+                Date = req.StartDate.AddDays(1),
+                PaidBy = "AI Bot",
+                TripId = trip.Id
+            };
+            var expense2 = new Viatix.Core.Entities.Expense
+            {
+                Description = $"Cena y Degustación Gastronómica",
+                Amount = Math.Round(leisureBudget * 0.40m, 2),
+                Date = req.StartDate.AddDays(2),
+                PaidBy = "AI Bot",
+                TripId = trip.Id
+            };
+            _context.Expenses.Add(expense1);
+            _context.Expenses.Add(expense2);
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Viaje inteligente planificado y guardado con éxito.",
+                tripId = trip.Id,
+                destination = trip.Destination,
+                inviteCode = trip.InviteCode,
+                totalBudget = req.Budget,
+                details = new {
+                    hotel = accommodation.Name,
+                    pricePerNight = accommodation.PricePerNight,
+                    flight = transport.Provider,
+                    flightPrice = transport.Price,
+                    activitiesCost = expense1.Amount + expense2.Amount
+                }
+            });
         }
 
         // GET: api/recomendaciones?lat=25.7617&lng=-80.1918&onlyFree=false&petFriendly=false&category=Todos
@@ -128,6 +228,15 @@ namespace Viatix.API.Controllers
                 attractions = filtered.ToList()
             });
         }
+    }
+
+    public class PlanRequestDto
+    {
+        public string Destination { get; set; } = "";
+        public int PeopleCount { get; set; } = 2;
+        public DateTime StartDate { get; set; } = DateTime.Today.AddDays(7);
+        public DateTime EndDate { get; set; } = DateTime.Today.AddDays(14);
+        public decimal Budget { get; set; } = 1000m;
     }
 
     public class AttractionSpot

@@ -19,7 +19,10 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand fw-bold text-primary" asp-area="" asp-controller="Home" asp-action="Index">Viatix</a>
+                <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="/images/logo.jpg" alt="Viatix Logo" style="height: 32px; border-radius: 6px;" />
+                    <span>Viatix</span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -32,19 +35,7 @@
                         @if (!string.IsNullOrEmpty(userName))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Trips" asp-action="Index">Viajes</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Accommodations" asp-action="Index">Alojamientos</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Expenses" asp-action="Index">Finanzas</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Transports" asp-action="Index">Transporte</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Recomendaciones" asp-action="Index">📊 Exploración IA</a>
+                                <a class="nav-link text-dark fw-bold" asp-area="" asp-controller="Trips" asp-action="Index">✈️ Mis Viajes</a>
                             </li>
                         }
                     </ul>

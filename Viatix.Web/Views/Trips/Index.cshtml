@@ -1,40 +1,116 @@
-﻿@model IEnumerable<Viatix.Core.Entities.Trip>
+@model IEnumerable<Viatix.Core.Entities.Trip>
 
 @{
     ViewData["Title"] = "Mis Viajes";
 }
 
 <div class="container mt-4">
+    <!-- Mensajes de Estado -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            🎉 @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            ⚠️ @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Gestión de Viajes Viatix</h2>
-        <a asp-action="Create" class="btn btn-success">+ Planificar Nuevo Viaje</a>
+        <h2 class="fw-bold text-dark mb-0">Gestión de Viajes Viatix</h2>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-primary fw-bold rounded-3 px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#aiPlanModal">
+                ✨ Planificar con IA
+            </button>
+            <a asp-action="Create" class="btn btn-success fw-bold rounded-3 px-3 shadow-sm">+ Planificar Nuevo</a>
+        </div>
     </div>
 
     <div class="row">
+        @if (!Model.Any())
+        {
+            <div class="col-12 text-center py-5 text-muted">
+                <h4>Aún no tienes viajes registrados.</h4>
+                <p>¡Planifica uno nuevo o pídele al Agente de IA que lo diseñe por ti!</p>
+            </div>
+        }
         @foreach (var item in Model)
         {
             <div class="col-md-4 mb-4">
-                <div class="card h-100 shadow-sm border-0 bg-light">
-                    <div class="card-body">
+                <div class="card h-100 shadow-sm border-0 bg-white rounded-4 overflow-hidden">
+                    <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h5 class="card-title text-primary mb-0">📍 @item.Destination</h5>
-                            <span class="badge @(item.Status == "Planificado" ? "bg-info" : item.Status == "En Curso" ? "bg-warning" : "bg-success")">
+                            <h5 class="card-title fw-bold text-primary mb-0">📍 @item.Destination</h5>
+                            <span class="badge @(item.Status.Contains("IA") ? "bg-primary" : "bg-info") rounded-pill">
                                 @item.Status
                             </span>
                         </div>
-                        <p class="card-text text-muted mb-1">
+                        <p class="card-text text-muted mb-1 small">
                             <strong>Inicio:</strong> @item.StartDate.ToString("dd/MM/yyyy")
                         </p>
-                        <p class="card-text text-muted">
+                        <p class="card-text text-muted mb-2 small">
                             <strong>Fin:</strong> @item.EndDate.ToString("dd/MM/yyyy")
                         </p>
+                        <span class="badge bg-light text-dark border">Invite Code: @item.InviteCode</span>
                     </div>
-                    <div class="card-footer bg-transparent border-0 d-flex justify-content-between pb-3">
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning">Editar</a>
-                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                    <div class="card-footer bg-transparent border-0 d-flex flex-column gap-2 p-4 pt-0">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary w-100 rounded-3 fw-bold">📋 Ver Itinerario y Detalles</a>
+                        <div class="d-flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning w-50 rounded-2">Editar</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger w-50 rounded-2">Eliminar</a>
+                        </div>
                     </div>
                 </div>
             </div>
         }
+    </div>
+</div>
+
+<!-- Modal para Planificación con IA -->
+<div class="modal fade" id="aiPlanModal" tabindex="-1" aria-labelledby="aiPlanModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header bg-primary text-white border-0 py-3 rounded-top-4">
+                <h5 class="modal-title fw-bold" id="aiPlanModalLabel">✨ Agente Planificador con IA</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form asp-action="PlanWithIA" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-muted small">Destino del Viaje</label>
+                        <input type="text" name="destination" class="form-control rounded-3 border-2" placeholder="Ej. Paris, France" required />
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col">
+                            <label class="form-label fw-bold text-muted small">Viajeros</label>
+                            <input type="number" name="peopleCount" class="form-control rounded-3 border-2" value="2" min="1" required />
+                        </div>
+                        <div class="col">
+                            <label class="form-label fw-bold text-muted small">Presupuesto ($)</label>
+                            <input type="number" name="budget" class="form-control rounded-3 border-2" value="1000" min="50" required />
+                        </div>
+                    </div>
+                    <div class="row mb-4">
+                        <div class="col">
+                            <label class="form-label fw-bold text-muted small">Fecha Inicio</label>
+                            <input type="date" name="startDate" class="form-control rounded-3 border-2" value="@DateTime.Today.AddDays(7).ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <div class="col">
+                            <label class="form-label fw-bold text-muted small">Fecha Fin</label>
+                            <input type="date" name="endDate" class="form-control rounded-3 border-2" value="@DateTime.Today.AddDays(14).ToString("yyyy-MM-dd")" required />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fw-bold shadow-sm">
+                        Generar Viaje Inteligente
+                    </button>
+                </form>
+            </div>
+        </div>
     </div>
 </div>

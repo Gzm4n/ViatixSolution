@@ -20,6 +20,10 @@
         <ShellContent ContentTemplate="{DataTemplate views:TripsPage}" />
     </FlyoutItem>
 
+    <FlyoutItem Title="🔍 Explorar Destinos" Route="SearchExplorerPage">
+        <ShellContent ContentTemplate="{DataTemplate views:SearchExplorerPage}" />
+    </FlyoutItem>
+
     <FlyoutItem Title="ℹ️ Acerca de Viatix" Route="AboutPage">
         <ShellContent ContentTemplate="{DataTemplate views:AboutPage}" />
     </FlyoutItem>

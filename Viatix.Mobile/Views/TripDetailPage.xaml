@@ -2,23 +2,23 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="Viatix.Mobile.Views.TripDetailPage"
-             Title="Detalle del Viaje"
-             BackgroundColor="#F8F9FA">
+             Title="Itinerario y Detalles"
+             BackgroundColor="#F8FAFC">
 
     <Grid RowDefinitions="Auto, Auto, *">
         <!-- Cabecera del Viaje -->
-        <Frame Grid.Row="0" Margin="15,10,15,5" Padding="15" BackgroundColor="#0D6EFD" CornerRadius="10" HasShadow="False">
+        <Border Grid.Row="0" Margin="15,12,15,6" Padding="15" BackgroundColor="#0F172A" Stroke="Transparent" StrokeShape="RoundRectangle 12">
             <VerticalStackLayout Spacing="4">
-                <Label x:Name="DestinationLabel" Text="📍 Miami, USA" FontSize="20" FontAttributes="Bold" TextColor="White" />
-                <Label x:Name="DatesLabel" Text="📅 15/05/2026 - 22/05/2026" FontSize="14" TextColor="#D0E2FF" />
+                <Label x:Name="DestinationLabel" Text="📍 Cargando destino..." FontSize="20" FontAttributes="Bold" TextColor="White" />
+                <Label x:Name="DatesLabel" Text="📅 Cargando fechas..." FontSize="13" TextColor="#94A3B8" />
             </VerticalStackLayout>
-        </Frame>
+        </Border>
 
         <!-- Segmented Control (Pestañas) -->
-        <Grid Grid.Row="1" ColumnDefinitions="*, *, *" Margin="15,5,15,10" ColumnSpacing="8">
-            <Button x:Name="BtnLodging" Grid.Column="0" Text="🏨 Alojamientos" Clicked="OnTabClicked" CommandParameter="Lodging" BackgroundColor="#0D6EFD" TextColor="White" CornerRadius="8" HeightRequest="40" Padding="0" FontSize="12" />
-            <Button x:Name="BtnTransport" Grid.Column="1" Text="🚌 Transporte" Clicked="OnTabClicked" CommandParameter="Transport" BackgroundColor="#E9ECEF" TextColor="#495057" CornerRadius="8" HeightRequest="40" Padding="0" FontSize="12" />
-            <Button x:Name="BtnFinance" Grid.Column="2" Text="💰 Finanzas" Clicked="OnTabClicked" CommandParameter="Finance" BackgroundColor="#E9ECEF" TextColor="#495057" CornerRadius="8" HeightRequest="40" Padding="0" FontSize="12" />
+        <Grid Grid.Row="1" ColumnDefinitions="*, *, *" Margin="15,6,15,12" ColumnSpacing="8">
+            <Button x:Name="BtnLodging" Grid.Column="0" Text="🏨 Alojamientos" Clicked="OnTabClicked" CommandParameter="Lodging" BackgroundColor="#00B4D8" TextColor="White" CornerRadius="10" HeightRequest="44" Padding="0" FontSize="12" FontAttributes="Bold" />
+            <Button x:Name="BtnTransport" Grid.Column="1" Text="🚌 Transporte" Clicked="OnTabClicked" CommandParameter="Transport" BackgroundColor="#F1F5F9" TextColor="#475569" CornerRadius="10" HeightRequest="44" Padding="0" FontSize="12" FontAttributes="Bold" />
+            <Button x:Name="BtnFinance" Grid.Column="2" Text="💰 Finanzas" Clicked="OnTabClicked" CommandParameter="Finance" BackgroundColor="#F1F5F9" TextColor="#475569" CornerRadius="10" HeightRequest="44" Padding="0" FontSize="12" FontAttributes="Bold" />
         </Grid>
 
         <!-- Contenido Central Dinámico -->
@@ -27,26 +27,26 @@
             <ScrollView x:Name="LodgingSection" IsVisible="True">
                 <CollectionView x:Name="LodgingCollectionView" SelectionMode="None">
                     <CollectionView.EmptyView>
-                        <Label Text="No hay propuestas de alojamiento sugeridas." Margin="20" HorizontalOptions="Center" TextColor="#6C757D" />
+                        <Label Text="No hay propuestas de alojamiento sugeridas." Margin="20" HorizontalOptions="Center" TextColor="#64748B" />
                     </CollectionView.EmptyView>
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
-                            <Frame Margin="0,0,0,12" Padding="15" CornerRadius="12" BorderColor="#DEE2E6" BackgroundColor="White" HasShadow="False">
+                            <Border Margin="0,0,0,12" Padding="15" Stroke="#E2E8F0" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" BackgroundColor="White">
                                 <VerticalStackLayout Spacing="8">
                                     <Grid ColumnDefinitions="*, Auto">
-                                        <Label Grid.Column="0" Text="{Binding Name}" FontSize="16" FontAttributes="Bold" TextColor="#212529" />
+                                        <Label Grid.Column="0" Text="{Binding Name}" FontSize="16" FontAttributes="Bold" TextColor="#0F172A" />
                                         <!-- Distintivo Seleccionado -->
-                                        <Frame Grid.Column="1" Padding="6,2" CornerRadius="10" BackgroundColor="#198754" BorderColor="Transparent" IsVisible="{Binding IsSelected}" VerticalOptions="Center">
-                                            <Label Text="Seleccionado" FontSize="10" TextColor="White" FontAttributes="Bold" />
-                                        </Frame>
+                                        <Border Grid.Column="1" Padding="8,4" Stroke="Transparent" BackgroundColor="#DCFCE7" StrokeShape="RoundRectangle 8" IsVisible="{Binding IsSelected}" VerticalOptions="Center">
+                                            <Label Text="Seleccionado" FontSize="10" TextColor="#15803D" FontAttributes="Bold" />
+                                        </Border>
                                     </Grid>
-                                    <Label Text="{Binding Location, StringFormat='📍 {0}'}" FontSize="13" TextColor="#6C757D" />
-                                    <Label Text="{Binding PricePerNight, StringFormat='Price: ${0:N2} por noche'}" FontSize="14" FontAttributes="Bold" TextColor="#0D6EFD" />
+                                    <Label Text="{Binding Location, StringFormat='📍 {0}'}" FontSize="13" TextColor="#64748B" />
+                                    <Label Text="{Binding PricePerNight, StringFormat='Precio: ${0:N2} por noche'}" FontSize="14" FontAttributes="Bold" TextColor="#00B4D8" />
                                     
                                     <!-- Botón Deep Link a Airbnb/Booking -->
-                                    <Button Text="Reservar en Proveedor (Deep Link)" Clicked="OnOpenUrlClicked" CommandParameter="{Binding DeepLinkUrl}" Margin="0,8,0,0" HeightRequest="38" BackgroundColor="#E8F0FE" TextColor="#0D6EFD" CornerRadius="8" FontSize="13" FontAttributes="Bold" />
+                                    <Button Text="Ver detalles en Proveedor" Clicked="OnOpenUrlClicked" CommandParameter="{Binding DeepLinkUrl}" Margin="0,8,0,0" HeightRequest="40" BackgroundColor="#F0FDFA" TextColor="#0F766E" CornerRadius="8" FontSize="12" FontAttributes="Bold" />
                                 </VerticalStackLayout>
-                            </Frame>
+                            </Border>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                 </CollectionView>
@@ -56,23 +56,23 @@
             <ScrollView x:Name="TransportSection" IsVisible="False">
                 <CollectionView x:Name="TransportCollectionView" SelectionMode="None">
                     <CollectionView.EmptyView>
-                        <Label Text="No se han registrado itinerarios de transporte." Margin="20" HorizontalOptions="Center" TextColor="#6C757D" />
+                        <Label Text="No se han registrado itinerarios de transporte." Margin="20" HorizontalOptions="Center" TextColor="#64748B" />
                     </CollectionView.EmptyView>
                     <CollectionView.ItemTemplate>
                         <DataTemplate>
-                            <Frame Margin="0,0,0,12" Padding="15" CornerRadius="12" BorderColor="#DEE2E6" BackgroundColor="White" HasShadow="False">
+                            <Border Margin="0,0,0,12" Padding="15" Stroke="#E2E8F0" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" BackgroundColor="White">
                                 <VerticalStackLayout Spacing="6">
                                     <Grid ColumnDefinitions="*, Auto">
-                                        <Label Grid.Column="0" Text="{Binding Type}" FontSize="16" FontAttributes="Bold" TextColor="#212529" />
-                                        <Label Grid.Column="1" Text="{Binding Price, StringFormat='${0:N2}'}" FontSize="16" FontAttributes="Bold" TextColor="#198754" />
+                                        <Label Grid.Column="0" Text="{Binding Type}" FontSize="16" FontAttributes="Bold" TextColor="#0F172A" />
+                                        <Label Grid.Column="1" Text="{Binding Price, StringFormat='${0:N2}'}" FontSize="16" FontAttributes="Bold" TextColor="#16A34A" />
                                     </Grid>
-                                    <Label Text="{Binding Provider, StringFormat='Compañía: {0}'}" FontSize="13" TextColor="#6C757D" />
-                                    <Label Text="{Binding DepartureTime, StringFormat='🕒 Salida: {0:dd/MM/yyyy HH:mm}'}" FontSize="13" TextColor="#6C757D" />
+                                    <Label Text="{Binding Provider, StringFormat='Compañía: {0}'}" FontSize="13" TextColor="#64748B" />
+                                    <Label Text="{Binding DepartureTime, StringFormat='🕒 Salida: {0:dd/MM/yyyy HH:mm}'}" FontSize="13" TextColor="#64748B" />
                                     
-                                    <!-- Botón de Check-in rápido simulando deep linking -->
-                                    <Button Text="Check-In Rápido" Clicked="OnOpenUrlClicked" CommandParameter="https://www.google.com" Margin="0,8,0,0" HeightRequest="38" BackgroundColor="#E9ECEF" TextColor="#495057" CornerRadius="8" FontSize="13" />
+                                    <!-- Botón de Check-in rápido -->
+                                    <Button Text="Check-In Rápido" Clicked="OnOpenUrlClicked" CommandParameter="https://www.google.com" Margin="0,8,0,0" HeightRequest="40" BackgroundColor="#F8FAFC" TextColor="#475569" CornerRadius="8" FontSize="12" />
                                 </VerticalStackLayout>
-                            </Frame>
+                            </Border>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
                 </CollectionView>
@@ -82,42 +82,42 @@
             <ScrollView x:Name="FinanceSection" IsVisible="False">
                 <VerticalStackLayout Spacing="15">
                     <!-- Resumen del Balance -->
-                    <Frame Padding="15" CornerRadius="10" BackgroundColor="#212529" HasShadow="False">
+                    <Border Padding="15" Stroke="Transparent" BackgroundColor="#1E293B" StrokeShape="RoundRectangle 12">
                         <Grid ColumnDefinitions="*, *">
                             <VerticalStackLayout Grid.Column="0">
-                                <Label Text="Gasto total" FontSize="12" TextColor="#ADB5BD" />
+                                <Label Text="Gasto total" FontSize="12" TextColor="#94A3B8" />
                                 <Label x:Name="TotalFinanceLabel" Text="$0.00" FontSize="20" FontAttributes="Bold" TextColor="White" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
-                                <Label Text="Cuota p/p" FontSize="12" TextColor="#ADB5BD" />
-                                <Label x:Name="ShareFinanceLabel" Text="$0.00" FontSize="20" FontAttributes="Bold" TextColor="#FFC107" />
+                                <Label Text="Cuota p/p" FontSize="12" TextColor="#94A3B8" />
+                                <Label x:Name="ShareFinanceLabel" Text="$0.00" FontSize="20" FontAttributes="Bold" TextColor="#F59E0B" />
                             </VerticalStackLayout>
                         </Grid>
-                    </Frame>
+                    </Border>
 
                     <!-- Quién debe a quién -->
-                    <Label Text="💡 Saldos de Cuentas" FontSize="16" FontAttributes="Bold" TextColor="#212529" Margin="0,5,0,0" />
+                    <Label Text="💡 Saldos de Cuentas" FontSize="16" FontAttributes="Bold" TextColor="#0F172A" Margin="0,5,0,0" />
                     <VerticalStackLayout x:Name="TransfersContainer" Spacing="8">
                         <!-- Se poblará dinámicamente desde C# -->
                     </VerticalStackLayout>
 
                     <!-- Lista de transacciones individuales -->
-                    <Label Text="📜 Lista de Gastos" FontSize="16" FontAttributes="Bold" TextColor="#212529" Margin="0,10,0,0" />
+                    <Label Text="📜 Lista de Gastos" FontSize="16" FontAttributes="Bold" TextColor="#0F172A" Margin="0,10,0,0" />
                     <CollectionView x:Name="ExpensesCollectionView" SelectionMode="None">
                         <CollectionView.EmptyView>
-                            <Label Text="No se han registrado gastos en este viaje." Margin="20" HorizontalOptions="Center" TextColor="#6C757D" />
+                            <Label Text="No se han registrado gastos en este viaje." Margin="20" HorizontalOptions="Center" TextColor="#64748B" />
                         </CollectionView.EmptyView>
                         <CollectionView.ItemTemplate>
                             <DataTemplate>
-                                <Frame Margin="0,0,0,10" Padding="12" CornerRadius="10" BorderColor="#DEE2E6" BackgroundColor="White" HasShadow="False">
+                                <Border Margin="0,0,0,10" Padding="12" Stroke="#E2E8F0" StrokeThickness="1.5" StrokeShape="RoundRectangle 10" BackgroundColor="White">
                                     <Grid ColumnDefinitions="*, Auto">
                                         <VerticalStackLayout Grid.Column="0" Spacing="2">
-                                            <Label Text="{Binding Description}" FontSize="15" FontAttributes="Bold" TextColor="#212529" />
-                                            <Label Text="{Binding PaidBy, StringFormat='Pagado por: {0}'}" FontSize="12" TextColor="#6C757D" />
+                                            <Label Text="{Binding Description}" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" />
+                                            <Label Text="{Binding PaidBy, StringFormat='Pagado por: {0}'}" FontSize="12" TextColor="#64748B" />
                                         </VerticalStackLayout>
-                                        <Label Grid.Column="1" Text="{Binding Amount, StringFormat='-${0:N2}'}" FontSize="15" FontAttributes="Bold" TextColor="#DC3545" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding Amount, StringFormat='-${0:N2}'}" FontSize="15" FontAttributes="Bold" TextColor="#EF4444" VerticalOptions="Center" />
                                     </Grid>
-                                </Frame>
+                                </Border>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
                     </CollectionView>

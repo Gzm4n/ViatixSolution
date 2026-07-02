@@ -1,0 +1,363 @@
+@model Viatix.Core.Entities.Trip
+
+@{
+    ViewData["Title"] = $"Viaje a {Model.Destination}";
+    var accommodations = ViewBag.Accommodations as List<Viatix.Core.Entities.Accommodation> ?? new List<Viatix.Core.Entities.Accommodation>();
+    var transports = ViewBag.Transports as List<Viatix.Core.Entities.Transport> ?? new List<Viatix.Core.Entities.Transport>();
+    var expenses = ViewBag.Expenses as List<Viatix.Core.Entities.Expense> ?? new List<Viatix.Core.Entities.Expense>();
+    var settlement = ViewBag.Settlement as Viatix.Web.Services.ExpenseSettlementDto ?? new Viatix.Web.Services.ExpenseSettlementDto();
+    
+    var searchDest = ViewBag.SearchDest as string ?? "";
+    var searchResults = ViewBag.SearchResults as Viatix.Web.Controllers.UnifiedSearchResult ?? new Viatix.Web.Controllers.UnifiedSearchResult();
+}
+
+<div class="container mt-4">
+    <!-- Cabecera del Viaje -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-dark text-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-primary text-white mb-2 fs-6">📍 @Model.Status</span>
+                <h1 class="fw-bold mb-1 text-white">Viaje a @Model.Destination</h1>
+                <p class="mb-0 text-white-50">
+                    📅 <strong>Inicio:</strong> @Model.StartDate.ToString("dd/MM/yyyy") | <strong>Fin:</strong> @Model.EndDate.ToString("dd/MM/yyyy")
+                </p>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-secondary p-2.5 fs-6">Código de Invitación: <strong>@Model.InviteCode</strong></span>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            🎉 @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Menú de Pestañas Unificadas -->
+    <ul class="nav nav-pills nav-fill mb-4 p-1 bg-light rounded-3 shadow-sm" id="tripDetailTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-bold py-2.5 rounded-3" id="details-lodging-tab" data-bs-toggle="tab" data-bs-target="#details-lodging-pane" type="button" role="tab">🏨 Alojamientos</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold py-2.5 rounded-3" id="details-transport-tab" data-bs-toggle="tab" data-bs-target="#details-transport-pane" type="button" role="tab">✈️ Transporte</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold py-2.5 rounded-3" id="details-finance-tab" data-bs-toggle="tab" data-bs-target="#details-finance-pane" type="button" role="tab">💰 Finanzas y Gastos</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-bold py-2.5 rounded-3 @(!string.IsNullOrEmpty(searchDest) ? "active" : "")" id="details-search-tab" data-bs-toggle="tab" data-bs-target="#details-search-pane" type="button" role="tab">🔍 Explorar Destino</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="tripDetailTabContent">
+        <!-- PANE 1: ALOJAMIENTOS -->
+        <div class="tab-pane fade show active" id="details-lodging-pane" role="tabpanel">
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                @if (!accommodations.Any())
+                {
+                    <div class="col-12 text-center py-5 text-muted">No se han registrado alojamientos para este viaje. ¡Importa uno en la pestaña de exploración!</div>
+                }
+                @foreach (var acc in accommodations)
+                {
+                    <div class="col">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                            <img src="@acc.ImageUrl" class="card-img-top" style="height: 180px; object-fit: cover;" />
+                            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h5 class="fw-bold mb-0 text-dark">@acc.Name</h5>
+                                        @if (acc.IsSelected)
+                                        {
+                                            <span class="badge bg-success">Seleccionado</span>
+                                        }
+                                    </div>
+                                    <p class="text-muted small mb-3">📍 @acc.Location</p>
+                                </div>
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fs-5 fw-bold text-primary">$@acc.PricePerNight.ToString("N2") <small class="text-muted fs-6">/ noche</small></span>
+                                        <a href="@acc.DeepLinkUrl" target="_blank" class="btn btn-sm btn-outline-secondary rounded-2">Ver Detalles</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- PANE 2: TRANSPORTE -->
+        <div class="tab-pane fade" id="details-transport-pane" role="tabpanel">
+            <div class="row row-cols-1 row-cols-md-2 g-4">
+                @if (!transports.Any())
+                {
+                    <div class="col-12 text-center py-5 text-muted">No se han registrado itinerarios de transporte. ¡Importa uno en la pestaña de exploración!</div>
+                }
+                @foreach (var trans in transports)
+                {
+                    <div class="col">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5 class="fw-bold mb-1 text-dark">🚌 @trans.Type</h5>
+                                    <span class="text-muted small">Proveedor: @trans.Provider</span>
+                                </div>
+                                <span class="fs-4 fw-bold text-success">$@trans.Price.ToString("N2")</span>
+                            </div>
+                            <p class="text-muted small">🕒 <strong>Salida:</strong> @trans.DepartureTime.ToString("dd/MM/yyyy HH:mm")</p>
+                            <a href="https://www.google.com" target="_blank" class="btn btn-outline-secondary w-100 rounded-3 mt-2">Realizar Check-In</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- PANE 3: FINANZAS Y GASTOS (SPLITWISE) -->
+        <div class="tab-pane fade" id="details-finance-pane" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-4 text-center">
+                        <h5 class="text-white-50">Gasto Total del Grupo</h5>
+                        <h2 class="fw-bold text-white mb-3">$@settlement.TotalAmount.ToString("N2")</h2>
+                        <h6 class="text-warning">Cuota Equitativa por Persona</h6>
+                        <h3 class="fw-bold text-warning">$@settlement.SharePerPerson.ToString("N2")</h3>
+                    </div>
+
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mt-4">
+                        <h5 class="fw-bold mb-3 text-dark">💡 Deudas a Liquidar</h5>
+                        @if (settlement.Transfers == null || !settlement.Transfers.Any())
+                        {
+                            <p class="text-muted small">Todos están al día en las cuentas del grupo.</p>
+                        }
+                        else
+                        {
+                            <ul class="list-group list-group-flush">
+                                @foreach (var debt in settlement.Transfers)
+                                {
+                                    <li class="list-group-item px-0 py-2.5 d-flex justify-content-between align-items-center border-0 border-bottom">
+                                        <div>
+                                            <span class="fw-bold text-danger">@debt.From</span> debe pagarle a <span class="fw-bold text-success">@debt.To</span>
+                                        </div>
+                                        <span class="badge bg-warning text-dark fs-6">$@debt.Amount.ToString("N2")</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0 text-dark">📜 Lista de Transacciones</h5>
+                            <a href="/Expenses/Create?tripId=@Model.Id" class="btn btn-sm btn-primary rounded-3">+ Registrar Gasto</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Descripción</th>
+                                        <th>Pagado por</th>
+                                        <th>Fecha</th>
+                                        <th class="text-end">Monto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (!expenses.Any())
+                                    {
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted py-4">No se han registrado gastos.</td>
+                                        </tr>
+                                    }
+                                    @foreach (var exp in expenses)
+                                    {
+                                        <tr>
+                                            <td class="fw-bold">@exp.Description</td>
+                                            <td>@exp.PaidBy</td>
+                                            <td>@exp.Date.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-end fw-bold text-danger">-$@exp.Amount.ToString("N2")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANE 4: EXPLORAR DESTINO Y BÚSQUEDA -->
+        <div class="tab-pane fade @(!string.IsNullOrEmpty(searchDest) ? "show active" : "")" id="details-search-pane" role="tabpanel">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                <h4 class="fw-bold text-dark mb-1">🔍 Buscar Alojamientos, Vuelos y Ocio</h4>
+                <p class="text-muted small">Encuentra opciones reales a coste cero con geolocalización e impórtalas a este viaje.</p>
+                <form method="get" class="row g-2 mt-2">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <div class="col-md-9">
+                        <input type="text" name="searchDest" class="form-control form-control-lg rounded-3 border-2" placeholder="Introduce el destino (ej. París, Miami, Quito)" value="@(string.IsNullOrEmpty(searchDest) ? Model.Destination : searchDest)" required />
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fw-bold">Buscar</button>
+                    </div>
+                </form>
+            </div>
+
+            @if (!string.IsNullOrEmpty(searchDest))
+            {
+                <ul class="nav nav-tabs nav-fill mb-4" id="searchSubTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active fw-bold" id="sub-lodging-tab" data-bs-toggle="tab" data-bs-target="#sub-lodging-pane" type="button" role="tab">🏨 Hospedajes encontrados</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link fw-bold" id="sub-transport-tab" data-bs-toggle="tab" data-bs-target="#sub-transport-pane" type="button" role="tab">✈️ Vuelos encontrados</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link fw-bold" id="sub-leisure-tab" data-bs-toggle="tab" data-bs-target="#sub-leisure-pane" type="button" role="tab">🎡 Atracciones y Ocio</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="searchSubTabContent">
+                    <!-- HOTELES -->
+                    <div class="tab-pane fade show active" id="sub-lodging-pane" role="tabpanel">
+                        <div class="row row-cols-1 row-cols-md-3 g-4">
+                            @if (searchResults.Lodgings == null || !searchResults.Lodgings.Any())
+                            {
+                                <div class="col-12 text-center py-5 text-muted">No se encontraron hospedajes.</div>
+                            }
+                            else
+                            {
+                                @foreach (var hotel in searchResults.Lodgings)
+                                {
+                                    <div class="col">
+                                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                                            <img src="@hotel.ImageUrl" class="card-img-top" style="height: 160px; object-fit: cover;" />
+                                            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                                                <div>
+                                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                                        <h6 class="fw-bold mb-0 text-dark">@hotel.Name</h6>
+                                                        <span class="badge bg-warning text-dark">⭐ @hotel.Rating.ToString("F1")</span>
+                                                    </div>
+                                                    <p class="text-muted small mb-3">@hotel.Description</p>
+                                                </div>
+                                                <div>
+                                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                                        <span class="fs-5 fw-bold text-primary">$@hotel.Price.ToString("N0") /n</span>
+                                                        <a href="@hotel.DeepLinkUrl" target="_blank" class="btn btn-sm btn-outline-secondary rounded-2">Booking</a>
+                                                    </div>
+                                                    <!-- Formulario de Importación -->
+                                                    <form method="post" asp-controller="Search" asp-action="ImportLodging">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="name" value="@hotel.Name" />
+                                                        <input type="hidden" name="location" value="@hotel.Location" />
+                                                        <input type="hidden" name="price" value="@hotel.Price" />
+                                                        <input type="hidden" name="imageUrl" value="@hotel.ImageUrl" />
+                                                        <input type="hidden" name="deepLink" value="@hotel.DeepLinkUrl" />
+                                                        <input type="hidden" name="tripId" value="@Model.Id" />
+                                                        <input type="hidden" name="destination" value="@searchDest" />
+                                                        <button type="submit" class="btn btn-success w-100 rounded-3 fw-bold">➕ Importar al Viaje</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <!-- VUELOS -->
+                    <div class="tab-pane fade" id="sub-transport-pane" role="tabpanel">
+                        <div class="row row-cols-1 row-cols-md-2 g-4">
+                            @if (searchResults.Transports == null || !searchResults.Transports.Any())
+                            {
+                                <div class="col-12 text-center py-5 text-muted">No se encontraron vuelos.</div>
+                            }
+                            else
+                            {
+                                @foreach (var flight in searchResults.Transports)
+                                {
+                                    <div class="col">
+                                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white p-4">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <div>
+                                                    <h5 class="fw-bold mb-1 text-dark">@flight.Name</h5>
+                                                    <span class="text-muted small">📍 @flight.Location</span>
+                                                </div>
+                                                <span class="fs-4 fw-bold text-success">$@flight.Price.ToString("N0")</span>
+                                            </div>
+                                            <p class="text-muted small mb-3">@flight.Description</p>
+                                            <div class="d-flex gap-2">
+                                                <a href="@flight.DeepLinkUrl" target="_blank" class="btn btn-outline-secondary w-50 rounded-3">Buscar</a>
+                                                <!-- Formulario de Importación -->
+                                                <form method="post" asp-controller="Search" asp-action="ImportTransport" class="w-50">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="name" value="@flight.Name" />
+                                                    <input type="hidden" name="location" value="@flight.Location" />
+                                                    <input type="hidden" name="price" value="@flight.Price" />
+                                                    <input type="hidden" name="provider" value="Aerolínea IA" />
+                                                    <input type="hidden" name="tripId" value="@Model.Id" />
+                                                    <input type="hidden" name="destination" value="@searchDest" />
+                                                    <button type="submit" class="btn btn-success w-100 rounded-3 fw-bold">➕ Importar</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+
+                    <!-- ACTIVIDADES -->
+                    <div class="tab-pane fade" id="sub-leisure-pane" role="tabpanel">
+                        <div class="row row-cols-1 row-cols-md-3 g-4">
+                            @if (searchResults.Leisures == null || !searchResults.Leisures.Any())
+                            {
+                                <div class="col-12 text-center py-5 text-muted">No se encontraron actividades.</div>
+                            }
+                            else
+                            {
+                                @foreach (var activity in searchResults.Leisures)
+                                {
+                                    <div class="col">
+                                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                                            <img src="@activity.ImageUrl" class="card-img-top" style="height: 160px; object-fit: cover;" />
+                                            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                                                <div>
+                                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                                        <h6 class="fw-bold mb-0 text-dark">@activity.Name</h6>
+                                                        <span class="badge bg-warning text-dark">⭐ @activity.Rating.ToString("F1")</span>
+                                                    </div>
+                                                    <p class="text-muted small mb-3">@activity.Description</p>
+                                                </div>
+                                                <div>
+                                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                                        <span class="fs-5 fw-bold text-primary">
+                                                            @(activity.Price == 0 ? "Gratis" : $"${activity.Price.ToString("N0")}")
+                                                        </span>
+                                                        <a href="@activity.DeepLinkUrl" target="_blank" class="btn btn-sm btn-outline-secondary rounded-2">Mapa</a>
+                                                    </div>
+                                                    <!-- Formulario de Importación -->
+                                                    <form method="post" asp-controller="Search" asp-action="ImportLeisure">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="name" value="@activity.Name" />
+                                                        <input type="hidden" name="price" value="@activity.Price" />
+                                                        <input type="hidden" name="tripId" value="@Model.Id" />
+                                                        <input type="hidden" name="destination" value="@searchDest" />
+                                                        <button type="submit" class="btn btn-success w-100 rounded-3 fw-bold">➕ Importar Gasto</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

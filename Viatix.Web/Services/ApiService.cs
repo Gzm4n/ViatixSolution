@@ -93,6 +93,22 @@ namespace Viatix.Web.Services
                 return new ExpenseSettlementDto();
             }
         }
+
+        // GET: Llamada genérica de búsqueda con JWT adjunto
+        public async Task<List<T>> GetSearchListAsync<T>(string endpoint)
+        {
+            AddAuthHeader();
+            try
+            {
+                var response = await _httpClient.GetFromJsonAsync<List<T>>(endpoint);
+                return response ?? new List<T>();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Search Api Error: {ex.Message}");
+                return new List<T>();
+            }
+        }
     }
 
     public class ExpenseSettlementDto
