@@ -1,0 +1,40 @@
+@Viatix.API_HostAddress = http://localhost:5272
+
+GET {{Viatix.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+### Prueba de Registro Viatix
+POST http://127.0.0.1:5272/api/Auth/register
+Content-Type: application/json
+
+{
+  "name": "Lia Guzman",
+  "email": "lia@viatix.com",
+  "password": "SuperPassword123"
+}
+
+### Prueba de Login Viatix
+POST http://127.0.0.1:5272/api/Auth/login
+Content-Type: application/json
+
+{
+  "email": "lia@viatix.com",
+  "password": "SuperPassword123"
+}
+
+### Leer Lista de Usuarios (Read)
+GET http://127.0.0.1:5272/api/Users
+
+### Actualizar Usuario (Update)
+PUT http://127.0.0.1:5272/api/Users/2
+Content-Type: application/json
+
+{
+  "name": "Lia Guzman Modificada",
+  "email": "lia_nueva@viatix.com"
+}
+
+### Eliminar Usuario (Delete)
+DELETE http://127.0.0.1:5272/api/Users/2

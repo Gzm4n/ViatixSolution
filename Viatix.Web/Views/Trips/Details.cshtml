@@ -1,0 +1,1038 @@
+@model Viatix.Core.Entities.Trip
+
+@{
+    ViewData["Title"] = $"Viaje a {Model.Destination}";
+    var accommodations = ViewBag.Accommodations as List<Viatix.Core.Entities.Accommodation> ?? new List<Viatix.Core.Entities.Accommodation>();
+    var transports = ViewBag.Transports as List<Viatix.Core.Entities.Transport> ?? new List<Viatix.Core.Entities.Transport>();
+    var expenses = ViewBag.Expenses as List<Viatix.Core.Entities.Expense> ?? new List<Viatix.Core.Entities.Expense>();
+    var activities = expenses.Where(e => e.Description.StartsWith("Visita:") || e.Description.StartsWith("Actividad:")).ToList();
+    var logs = expenses.Where(e => e.Description.StartsWith("Log:")).OrderByDescending(e => e.Date).ToList();
+
+    var timelineItems = new List<(string Type, string Name, string Detail, DateTime Date, string Icon, string Color)>();
+    foreach (var acc in accommodations) {
+        timelineItems.Add(("Alojamiento", acc.Name, $"📍 {acc.Location} - ${acc.PricePerNight:N2} / noche", Model.StartDate, "🏨", "info"));
+    }
+    foreach (var trans in transports) {
+        timelineItems.Add(("Transporte", trans.Type, $"🚌 {trans.Provider} - Costo: ${trans.Price:N2}", trans.DepartureTime, "✈️", "success"));
+    }
+    foreach (var act in activities) {
+        var cleanName = act.Description.Replace("Visita:", "").Replace("Actividad:", "").Trim();
+        timelineItems.Add(("Actividad", cleanName, $"🎡 Registrado por {act.PaidBy} - Costo: ${act.Amount:N2}", act.Date, "🎡", "primary"));
+    }
+    timelineItems = timelineItems.OrderBy(t => t.Date).ToList();
+
+    var settlement = ViewBag.Settlement as Viatix.Web.Services.ExpenseSettlementDto ?? new Viatix.Web.Services.ExpenseSettlementDto();
+    var membersList = ViewBag.Members as List<Viatix.Web.Controllers.WebTripMemberDto> ?? new List<Viatix.Web.Controllers.WebTripMemberDto>();
+    
+    var searchDest = ViewBag.SearchDest as string ?? "";
+    var searchResults = ViewBag.SearchResults as Viatix.Web.Controllers.UnifiedSearchResult ?? new Viatix.Web.Controllers.UnifiedSearchResult();
+}
+
+<div class="container mt-4">
+    <!-- Cabecera del Viaje -->
+    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-dark text-white">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-primary text-white mb-2 fs-6">📍 @Model.Status</span>
+                <h1 class="fw-bold mb-1 text-white">Viaje a @Model.Destination</h1>
+                <p class="mb-0 text-white-50">
+                    📅 <strong>Inicio:</strong> @Model.StartDate.ToString("dd/MM/yyyy") | <strong>Fin:</strong> @Model.EndDate.ToString("dd/MM/yyyy")
+                </p>
+            </div>
+            <div class="text-end d-flex align-items-center gap-2">
+                <select id="currencySelector" class="form-select form-select-sm rounded-3 border-2 fw-bold text-primary" style="width: 110px;" onchange="convertCurrency(this.value)">
+                    <option value="USD">💵 USD ($)</option>
+                    <option value="EUR">💶 EUR (€)</option>
+                    <option value="VES">🇻🇪 VES (Bs)</option>
+                    <option value="COP">🇨🇴 COP ($)</option>
+                    <option value="BRL">🇧🇷 BRL (R$)</option>
+                </select>
+                <span class="badge bg-secondary p-2.5 fs-6">Código de Invitación: <strong>@Model.InviteCode</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alerta de Desviación Presupuestaria -->
+    <div id="budgetAlertBanner" class="alert alert-warning alert-dismissible fade show rounded-3 shadow-sm mb-4 d-none" role="alert">
+        <strong>⚠️ Alerta de Presupuesto:</strong> Has consumido el <span id="budgetAlertPercent" class="fw-bold">0</span>% de tu presupuesto objetivo de <span class="convertible-amount fw-bold" id="budgetAlertLimit" data-usd="1000">$1,000.00</span>.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            🎉 @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            ⚠️ @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- Columna Principal (9 columnas) -->
+        <div class="col-md-9">
+            <!-- Menú de Pestañas Unificadas -->
+            <ul class="nav nav-pills nav-fill mb-4 p-1 bg-light rounded-3 shadow-sm" id="tripDetailTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-bold py-2 rounded-3" id="details-lodging-tab" data-bs-toggle="tab" data-bs-target="#details-lodging-pane" type="button" role="tab">🏨 Hoteles</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-2 rounded-3" id="details-transport-tab" data-bs-toggle="tab" data-bs-target="#details-transport-pane" type="button" role="tab">✈️ Vuelos</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-2 rounded-3" id="details-activities-tab" data-bs-toggle="tab" data-bs-target="#details-activities-pane" type="button" role="tab">🎡 Actividades</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-2 rounded-3" id="details-timeline-tab" data-bs-toggle="tab" data-bs-target="#details-timeline-pane" type="button" role="tab">📅 Itinerario</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-2 rounded-3" id="details-map-tab" data-bs-toggle="tab" data-bs-target="#details-map-pane" type="button" role="tab">🗺️ Mapa</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-2 rounded-3" id="details-finance-tab" data-bs-toggle="tab" data-bs-target="#details-finance-pane" type="button" role="tab">💰 Finanzas</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-2 rounded-3" id="details-history-tab" data-bs-toggle="tab" data-bs-target="#details-history-pane" type="button" role="tab">🔔 Historial</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-2 rounded-3 @(!string.IsNullOrEmpty(searchDest) ? "active" : "")" id="details-search-tab" data-bs-toggle="tab" data-bs-target="#details-search-pane" type="button" role="tab">🔍 Explorar</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold py-2 rounded-3" id="details-chat-tab" data-bs-toggle="tab" data-bs-target="#details-chat-pane" type="button" role="tab">💬 Chat IA</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="tripDetailTabContent">
+                <!-- PANE 1: ALOJAMIENTOS -->
+                <div class="tab-pane fade show active" id="details-lodging-pane" role="tabpanel">
+                    <div class="row row-cols-1 row-cols-md-3 g-4">
+                        @if (!accommodations.Any())
+                        {
+                            <div class="col-12 text-center py-5 text-muted">No se han registrado alojamientos para este viaje. ¡Importa uno en la pestaña de exploración!</div>
+                        }
+                        @foreach (var acc in accommodations)
+                        {
+                            <div class="col">
+                                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                                    <img src="@acc.ImageUrl" class="card-img-top" style="height: 180px; object-fit: cover;" />
+                                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <h5 class="fw-bold mb-0 text-dark" style="font-size: 16px;">@acc.Name</h5>
+                                                @if (acc.IsSelected)
+                                                {
+                                                    <span class="badge bg-success">Seleccionado</span>
+                                                }
+                                            </div>
+                                            <p class="text-muted small mb-3">📍 @acc.Location</p>
+                                        </div>
+                                        <div>
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="fs-6 fw-bold text-primary"><span class="convertible-amount" data-usd="@acc.PricePerNight.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">$@acc.PricePerNight.ToString("N2")</span> <small class="text-muted">/ noche</small></span>
+                                                <a href="@acc.DeepLinkUrl" target="_blank" class="btn btn-sm btn-outline-secondary rounded-2">Ver Detalles</a>
+                                            </div>
+                                            <div class="d-flex gap-2">
+                                                <a href="/Accommodations/Edit/@acc.Id" class="btn btn-sm btn-outline-primary rounded-2 flex-fill">✏️ Editar</a>
+                                                <form asp-controller="Accommodations" asp-action="DeleteFromTrip" method="post" class="flex-fill" onsubmit="return confirm('¿Eliminar este alojamiento?')">
+                                                    <input type="hidden" name="id" value="@acc.Id" />
+                                                    <input type="hidden" name="tripId" value="@Model.Id" />
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-2 w-100">🗑️ Eliminar</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- PANE 2: TRANSPORTE -->
+                <div class="tab-pane fade" id="details-transport-pane" role="tabpanel">
+                    <div class="row row-cols-1 row-cols-md-2 g-4">
+                        @if (!transports.Any())
+                        {
+                            <div class="col-12 text-center py-5 text-muted">No se han registrado itinerarios de transporte. ¡Importa uno en la pestaña de exploración!</div>
+                        }
+                        @foreach (var trans in transports)
+                        {
+                            <div class="col">
+                                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white p-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <h5 class="fw-bold mb-1 text-dark">🚌 @trans.Type</h5>
+                                            <span class="text-muted small">Proveedor: @trans.Provider</span>
+                                        </div>
+                                        <span class="fs-4 fw-bold text-success"><span class="convertible-amount" data-usd="@trans.Price.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">$@trans.Price.ToString("N2")</span></span>
+                                    </div>
+                                    <p class="text-muted small">🕒 <strong>Salida:</strong> @trans.DepartureTime.ToString("dd/MM/yyyy HH:mm")</p>
+                                    <a href="#" target="_blank" class="btn btn-outline-secondary w-100 rounded-3 mt-2 mb-2">Realizar Check-In</a>
+                                    <div class="d-flex gap-2">
+                                        <a href="/Transports/Edit/@trans.Id" class="btn btn-sm btn-outline-primary rounded-2 flex-fill">✏️ Editar</a>
+                                        <form asp-controller="Transports" asp-action="DeleteFromTrip" method="post" class="flex-fill" onsubmit="return confirm('¿Eliminar este transporte?')">
+                                            <input type="hidden" name="id" value="@trans.Id" />
+                                            <input type="hidden" name="tripId" value="@Model.Id" />
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-2 w-100">🗑️ Eliminar</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- PANE: ACTIVIDADES -->
+                <div class="tab-pane fade" id="details-activities-pane" role="tabpanel">
+                    <div class="row row-cols-1 row-cols-md-2 g-4">
+                        <!-- Card para Agregar Nueva Actividad -->
+                        <div class="col">
+                            <div class="card h-100 border-2 border-dashed border-primary shadow-sm rounded-4 bg-light p-4" style="min-height: 250px;">
+                                <h5 class="fw-bold text-primary mb-3">➕ Agregar Nueva Actividad</h5>
+                                <form asp-controller="Expenses" asp-action="AddManualActivity" method="post">
+                                    <input type="hidden" name="tripId" value="@Model.Id" />
+                                    
+                                    <div class="mb-2">
+                                        <input type="text" name="description" class="form-control form-control-sm rounded-3 border-2" placeholder="Nombre de la actividad (Ej. Museo del Prado)" required />
+                                    </div>
+                                    
+                                    <div class="row g-2 mb-2">
+                                        <div class="col">
+                                            <input type="number" step="0.01" min="0.01" name="amount" class="form-control form-control-sm rounded-3 border-2" placeholder="Costo ($)" required />
+                                        </div>
+                                        <div class="col">
+                                            <input type="date" name="date" class="form-control form-control-sm rounded-3 border-2" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <select name="paidBy" class="form-select form-select-sm rounded-3 border-2 fw-bold text-muted">
+                                            <option value="">¿Quién paga? (Por defecto: Grupo)</option>
+                                            @foreach (var member in membersList)
+                                            {
+                                                <option value="@member.UserName">@member.UserName</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-sm btn-primary w-100 rounded-3 fw-bold py-2">Guardar Actividad</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        @foreach (var act in activities)
+                        {
+                            var cleanName = act.Description.Replace("Visita:", "").Replace("Actividad:", "").Trim();
+                            <div class="col">
+                                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white p-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <h5 class="fw-bold mb-1 text-dark">🎡 @cleanName</h5>
+                                            <span class="text-muted small">Registrado por: @act.PaidBy</span>
+                                        </div>
+                                        <span class="fs-4 fw-bold text-primary"><span class="convertible-amount" data-usd="@act.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">$@act.Amount.ToString("N2")</span></span>
+                                    </div>
+                                    <p class="text-muted small mb-2">📅 <strong>Fecha propuesta:</strong> @act.Date.ToString("dd/MM/yyyy")</p>
+                                    <form asp-controller="Expenses" asp-action="DeleteFromTrip" method="post" onsubmit="return confirm('¿Eliminar la actividad &quot;@cleanName&quot;?')">
+                                        <input type="hidden" name="id" value="@act.Id" />
+                                        <input type="hidden" name="tripId" value="@Model.Id" />
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-2 w-100">🗑️ Eliminar Actividad</button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- PANE: ITINERARIO / LINEA DE TIEMPO -->
+                <div class="tab-pane fade" id="details-timeline-pane" role="tabpanel">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                        <h4 class="fw-bold text-dark mb-4">📅 Cronograma de Viaje</h4>
+                        @if (!timelineItems.Any())
+                        {
+                            <div class="text-center py-5 text-muted">No hay elementos registrados en el itinerario aún. ¡Agrega hoteles, vuelos o actividades para armar tu cronograma!</div>
+                        }
+                        else
+                        {
+                            <div class="position-relative ps-4" style="border-left: 3px solid #E2E8F0; margin-left: 20px;">
+                                @foreach (var item in timelineItems)
+                                {
+                                    <div class="position-relative mb-4">
+                                        <!-- Círculo indicador -->
+                                        <div class="position-absolute rounded-circle d-flex align-items-center justify-content-center bg-@item.Color text-white" 
+                                             style="width: 38px; height: 38px; left: -39px; top: 0px; border: 3px solid white; font-size: 16px;">
+                                            @item.Icon
+                                        </div>
+                                        <div class="card border-0 shadow-sm rounded-3 p-3 ms-2">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <h6 class="fw-bold mb-0 text-@item.Color">@item.Type: @item.Name</h6>
+                                                <span class="badge bg-light text-muted fw-bold">📅 @item.Date.ToString("dd/MM/yyyy HH:mm")</span>
+                                            </div>
+                                            <p class="mb-0 text-muted small">@item.Detail</p>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- PANE: MAPA DE LOCALIZACION -->
+                <div class="tab-pane fade" id="details-map-pane" role="tabpanel">
+                    <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                        <div class="p-4 bg-dark text-white d-flex justify-content-between align-items-center">
+                            <div>
+                                <h4 class="fw-bold text-white mb-1">🗺️ Mapa del Destino</h4>
+                                <p class="text-white-50 mb-0">Explora la geolocalización interactiva en @Model.Destination</p>
+                            </div>
+                            <span class="badge bg-primary fs-6">📍 GPS Activo</span>
+                        </div>
+                        <div class="ratio ratio-21x9" style="height: 450px;">
+                            <iframe 
+                                src="https://maps.google.com/maps?q=@Uri.EscapeDataString(Model.Destination)&t=&z=13&ie=UTF8&iwloc=&output=embed" 
+                                style="border:0;" 
+                                allowfullscreen="" 
+                                loading="lazy">
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANE 3: FINANZAS Y GASTOS (SPLITWISE) -->
+                <div class="tab-pane fade" id="details-finance-pane" role="tabpanel">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-4 text-center">
+                                <h5 class="text-white-50 small">Gasto Total del Grupo</h5>
+                                <h2 class="fw-bold text-white mb-3" style="font-size: 24px;"><span class="convertible-amount" data-usd="@settlement.TotalAmount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">$@settlement.TotalAmount.ToString("N2")</span></h2>
+                                <h6 class="text-warning small">Cuota Equitativa por Persona</h6>
+                                <h3 class="fw-bold text-warning" style="font-size: 20px;"><span class="convertible-amount" data-usd="@settlement.SharePerPerson.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">$@settlement.SharePerPerson.ToString("N2")</span></h3>
+                            </div>
+
+                            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mt-3">
+                                <h5 class="fw-bold mb-2 text-dark" style="font-size: 15px;">🎯 Presupuesto Objetivo</h5>
+                                <div class="d-flex gap-2 align-items-center">
+                                    <input type="number" id="targetBudgetInput" class="form-control form-control-sm rounded-3 border-2" value="1000" style="width: 100px;" onchange="updateTargetBudget(this.value)" />
+                                    <span class="text-muted small fw-bold">USD</span>
+                                </div>
+                                <div class="form-text text-muted small mt-2">Fija tu presupuesto para activar la detección inteligente de gastos.</div>
+                            </div>
+
+                            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 mt-3 text-center">
+                                <h5 class="fw-bold mb-3 text-dark text-start" style="font-size: 15px;">📊 Distribución de Gastos</h5>
+                                <div style="height: 180px; position: relative;">
+                                    <canvas id="expensesChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                                <h5 class="fw-bold mb-3 text-dark border-bottom pb-2" style="font-size: 16px;">💡 Deudas a Liquidar</h5>
+                                @if (settlement.Transfers == null || !settlement.Transfers.Any())
+                                {
+                                    <p class="text-muted small">Todos están al día en las cuentas del grupo.</p>
+                                }
+                                else
+                                {
+                                    <ul class="list-group list-group-flush mb-4">
+                                        @foreach (var debt in settlement.Transfers)
+                                        {
+                                            <li class="list-group-item px-0 py-2.5 d-flex justify-content-between align-items-center border-0 border-bottom">
+                                                <div class="small">
+                                                    <span class="fw-bold text-danger">@debt.From</span> debe pagarle a <span class="fw-bold text-success">@debt.To</span>
+                                                </div>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span class="badge bg-warning text-dark fs-6"><span class="convertible-amount" data-usd="@debt.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">$@debt.Amount.ToString("N2")</span></span>
+                                                    <button onclick="triggerSettleDebt('@debt.From', '@debt.To', @debt.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture))" class="btn btn-xs btn-success rounded-3 py-1 px-2.5 fw-bold" style="font-size: 11px;">💸 Liquidar</button>
+                                                </div>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+
+                                <div class="d-flex justify-content-between align-items-center mb-3 mt-2">
+                                    <h5 class="fw-bold mb-0 text-dark" style="font-size: 16px;">📜 Lista de Transacciones</h5>
+                                    <a href="/Expenses/Create?tripId=@Model.Id" class="btn btn-sm btn-primary rounded-3 px-3">+ Registrar Gasto</a>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle small">
+                                        <thead>
+                                            <tr>
+                                                <th>Descripción</th>
+                                                <th>Pagado por</th>
+                                                <th>Fecha</th>
+                                                <th class="text-end">Monto</th>
+                                                <th class="text-center" style="width:80px;">Acción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @if (!expenses.Any())
+                                            {
+                                                <tr>
+                                                    <td colspan="5" class="text-center text-muted py-4">No se han registrado gastos.</td>
+                                                </tr>
+                                            }
+                                            @foreach (var exp in expenses.Where(e => !e.Description.StartsWith("Log:") && !e.Description.StartsWith("Liquidación:")))
+                                            {
+                                                <tr>
+                                                    <td class="fw-bold">@exp.Description</td>
+                                                    <td>@exp.PaidBy</td>
+                                                    <td>@exp.Date.ToString("dd/MM/yyyy")</td>
+                                                    <td class="text-end fw-bold text-danger">-<span class="convertible-amount" data-usd="@exp.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">$@exp.Amount.ToString("N2")</span></td>
+                                                    <td class="text-center">
+                                                        <form asp-controller="Expenses" asp-action="DeleteFromTrip" method="post" onsubmit="return confirm('¿Eliminar este gasto?')" style="display:inline">
+                                                            <input type="hidden" name="id" value="@exp.Id" />
+                                                            <input type="hidden" name="tripId" value="@Model.Id" />
+                                                            @Html.AntiForgeryToken()
+                                                            <button type="submit" class="btn btn-xs btn-outline-danger rounded-2 px-2 py-1" style="font-size:11px;">🗑️</button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANE: HISTORIAL DE ACTIVIDAD EN VIVO -->
+                <div class="tab-pane fade" id="details-history-pane" role="tabpanel">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+                        <h4 class="fw-bold text-dark mb-4">🔔 Historial de Actividad del Viaje</h4>
+                        @if (!logs.Any())
+                        {
+                            <div class="text-center py-5 text-muted">No se registran actividades de colaboración en este viaje. ¡Los cambios aparecerán aquí!</div>
+                        }
+                        else
+                        {
+                            <div class="list-group list-group-flush">
+                                @foreach (var log in logs)
+                                {
+                                    var cleanLog = log.Description.Replace("Log:", "").Trim();
+                                    <div class="list-group-item border-0 py-3 px-0 d-flex justify-content-between align-items-start border-bottom">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="fs-4">🔔</span>
+                                            <div>
+                                                <p class="mb-0 fw-semibold text-dark">@cleanLog</p>
+                                                <small class="text-muted">🕒 @log.Date.ToString("dd/MM/yyyy HH:mm")</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- PANE 4: EXPLORAR DESTINO Y BÚSQUEDA -->
+                <div class="tab-pane fade @(!string.IsNullOrEmpty(searchDest) ? "show active" : "")" id="details-search-pane" role="tabpanel">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                        <h4 class="fw-bold text-dark mb-1">🔍 Buscar Alojamientos, Vuelos y Ocio</h4>
+                        <p class="text-muted small">Encuentra opciones reales a coste cero con geolocalización e impórtalas a este viaje.</p>
+                        <form method="get" class="row g-2 mt-2">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <div class="col-md-9">
+                                <input type="text" name="searchDest" class="form-control form-control-lg rounded-3 border-2" placeholder="Introduce el destino (ej. París, Miami, Quito)" value="@(string.IsNullOrEmpty(searchDest) ? Model.Destination : searchDest)" required />
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fw-bold">Buscar</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(searchDest))
+                    {
+                        <ul class="nav nav-tabs nav-fill mb-4" id="searchSubTabs" role="tablist">
+                            <li class="nav-item">
+                                <button class="nav-link active fw-bold" id="sub-lodging-tab" data-bs-toggle="tab" data-bs-target="#sub-lodging-pane" type="button" role="tab">🏨 Hospedajes</button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link fw-bold" id="sub-transport-tab" data-bs-toggle="tab" data-bs-target="#sub-transport-pane" type="button" role="tab">✈️ Vuelos</button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link fw-bold" id="sub-leisure-tab" data-bs-toggle="tab" data-bs-target="#sub-leisure-pane" type="button" role="tab">🎡 Atracciones</button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="searchSubTabContent">
+                            <!-- HOTELES -->
+                            <div class="tab-pane fade show active" id="sub-lodging-pane" role="tabpanel">
+                                <div class="row row-cols-1 row-cols-md-3 g-4">
+                                    @if (searchResults.Lodgings == null || !searchResults.Lodgings.Any())
+                                    {
+                                        <div class="col-12 text-center py-5 text-muted">No se encontraron hospedajes.</div>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var hotel in searchResults.Lodgings)
+                                        {
+                                            <div class="col">
+                                                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                                                    <img src="@hotel.ImageUrl" class="card-img-top" style="height: 160px; object-fit: cover;" />
+                                                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                                                        <div>
+                                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                                <h6 class="fw-bold mb-0 text-dark">@hotel.Name</h6>
+                                                                <span class="badge bg-warning text-dark">⭐ @hotel.Rating.ToString("F1")</span>
+                                                            </div>
+                                                            <p class="text-muted small mb-3">@hotel.Description</p>
+                                                        </div>
+                                                        <div>
+                                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                                <span class="fs-5 fw-bold text-primary">$@hotel.Price.ToString("N0") /n</span>
+                                                                <a href="@hotel.DeepLinkUrl" target="_blank" class="btn btn-sm btn-outline-secondary rounded-2">Booking</a>
+                                                            </div>
+                                                            <!-- Formulario de Importación -->
+                                                            <form method="post" asp-controller="Search" asp-action="ImportLodging">
+                                                                @Html.AntiForgeryToken()
+                                                                <input type="hidden" name="name" value="@hotel.Name" />
+                                                                <input type="hidden" name="location" value="@hotel.Location" />
+                                                                <input type="hidden" name="price" value="@hotel.Price" />
+                                                                <input type="hidden" name="imageUrl" value="@hotel.ImageUrl" />
+                                                                <input type="hidden" name="deepLink" value="@hotel.DeepLinkUrl" />
+                                                                <input type="hidden" name="tripId" value="@Model.Id" />
+                                                                <input type="hidden" name="destination" value="@searchDest" />
+                                                                <button type="submit" class="btn btn-success w-100 rounded-3 fw-bold">➕ Importar al Viaje</button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- VUELOS -->
+                            <div class="tab-pane fade" id="sub-transport-pane" role="tabpanel">
+                                <div class="row row-cols-1 row-cols-md-2 g-4">
+                                    @if (searchResults.Transports == null || !searchResults.Transports.Any())
+                                    {
+                                        <div class="col-12 text-center py-5 text-muted">No se encontraron vuelos.</div>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var flight in searchResults.Transports)
+                                        {
+                                            <div class="col">
+                                                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white p-4">
+                                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                                        <div>
+                                                            <h5 class="fw-bold mb-1 text-dark">@flight.Name</h5>
+                                                            <span class="text-muted small">📍 @flight.Location</span>
+                                                        </div>
+                                                        <span class="fs-4 fw-bold text-success">$@flight.Price.ToString("N0")</span>
+                                                    </div>
+                                                    <p class="text-muted small mb-3">@flight.Description</p>
+                                                    <div class="d-flex gap-2">
+                                                        <a href="@flight.DeepLinkUrl" target="_blank" class="btn btn-outline-secondary w-50 rounded-3">Buscar</a>
+                                                        <!-- Formulario de Importación -->
+                                                        <form method="post" asp-controller="Search" asp-action="ImportTransport" class="w-50">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="name" value="@flight.Name" />
+                                                            <input type="hidden" name="location" value="@flight.Location" />
+                                                            <input type="hidden" name="price" value="@flight.Price" />
+                                                            <input type="hidden" name="provider" value="Aerolínea IA" />
+                                                            <input type="hidden" name="tripId" value="@Model.Id" />
+                                                            <input type="hidden" name="destination" value="@searchDest" />
+                                                            <button type="submit" class="btn btn-success w-100 rounded-3 fw-bold">➕ Importar</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- ACTIVIDADES -->
+                            <div class="tab-pane fade" id="sub-leisure-pane" role="tabpanel">
+                                <div class="row row-cols-1 row-cols-md-3 g-4">
+                                    @if (searchResults.Leisures == null || !searchResults.Leisures.Any())
+                                    {
+                                        <div class="col-12 text-center py-5 text-muted">No se encontraron actividades.</div>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var activity in searchResults.Leisures)
+                                        {
+                                            <div class="col">
+                                                <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+                                                    <img src="@activity.ImageUrl" class="card-img-top" style="height: 160px; object-fit: cover;" />
+                                                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                                                        <div>
+                                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                                <h6 class="fw-bold mb-0 text-dark">@activity.Name</h6>
+                                                                <span class="badge bg-warning text-dark">⭐ @activity.Rating.ToString("F1")</span>
+                                                            </div>
+                                                            <p class="text-muted small mb-3">@activity.Description</p>
+                                                        </div>
+                                                        <div>
+                                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                                <span class="fs-5 fw-bold text-primary">
+                                                                    @(activity.Price == 0 ? "Gratis" : $"${activity.Price.ToString("N0")}")
+                                                                </span>
+                                                                <a href="@activity.DeepLinkUrl" target="_blank" class="btn btn-sm btn-outline-secondary rounded-2">Mapa</a>
+                                                            </div>
+                                                            <!-- Formulario de Importación -->
+                                                            <form method="post" asp-controller="Search" asp-action="ImportLeisure">
+                                                                @Html.AntiForgeryToken()
+                                                                <input type="hidden" name="name" value="@activity.Name" />
+                                                                <input type="hidden" name="price" value="@activity.Price" />
+                                                                <input type="hidden" name="tripId" value="@Model.Id" />
+                                                                <input type="hidden" name="destination" value="@searchDest" />
+                                                                <button type="submit" class="btn btn-success w-100 rounded-3 fw-bold">➕ Importar Gasto</button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- PANE 5: CHAT CON ASISTENTE IA -->
+                <div class="tab-pane fade" id="details-chat-pane" role="tabpanel">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden" style="height: 520px; display: flex; flex-direction: column;">
+                        <div class="card-header bg-dark text-white p-3 d-flex align-items-center gap-2">
+                            <span class="fs-5">✨</span>
+                            <div>
+                                <h6 class="fw-bold mb-0 text-white">Asistente de Viaje Viatix (Gemini 2.5)</h6>
+                                <span class="text-white-50" style="font-size: 11px;">Pregúntame sobre hoteles, vuelos, actividades o el estado de tus cuentas.</span>
+                            </div>
+                        </div>
+                        <div class="card-body p-4 bg-light" id="chatMessages" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 15px;">
+                            <!-- Mensaje Inicial -->
+                            <div class="d-flex align-self-start bg-white text-dark p-3 rounded-4 shadow-sm border" style="max-width: 75%; border-top-left-radius: 0 !important;">
+                                <div>
+                                    <p class="mb-0 small">¡Hola! Soy tu asistente de viajes inteligente. Conozco todos los detalles de tu viaje a <strong>@Model.Destination</strong>. ¿En qué puedo ayudarte hoy?</p>
+                                    <div class="mt-2 d-flex gap-2 flex-wrap">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-1 px-3 text-muted small" style="font-size: 11px;" onclick="sendSampleQuestion('¿Cuáles son los gastos actuales?')">💰 Ver gastos</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-1 px-3 text-muted small" style="font-size: 11px;" onclick="sendSampleQuestion('Recomiéndame actividades interesantes en este destino')">🎡 Qué hacer</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-1 px-3 text-muted small" style="font-size: 11px;" onclick="sendSampleQuestion('¿Cómo dividimos las cuentas de este viaje?')">🧾 Dividir cuentas</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white p-3 border-top">
+                            <form id="chatForm" onsubmit="submitChatMessage(event)" class="d-flex gap-2">
+                                @Html.AntiForgeryToken()
+                                <input type="text" id="chatInput" class="form-control rounded-3 border-2" placeholder="Escribe tu mensaje aquí..." required autocomplete="off" />
+                                <button type="submit" id="chatSendButton" class="btn btn-primary rounded-3 px-4 fw-bold">Enviar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Lateral (3 columnas): Colaboradores y Código -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">👥 Colaboradores</h5>
+                @{
+                    var currentUserName = Context.Session.GetString("UserName");
+                    var currentUserRole = membersList.FirstOrDefault(m => m.UserName == currentUserName)?.Role ?? "ReadOnly";
+                }
+                <ul class="list-group list-group-flush">
+                    @if (!membersList.Any())
+                    {
+                        <li class="list-group-item px-0 py-2 text-muted small border-0">Solo tú estás en este viaje.</li>
+                    }
+                    @foreach (var member in membersList)
+                    {
+                        <li class="list-group-item px-0 py-2.5 d-flex justify-content-between align-items-center border-0 border-bottom">
+                            <div>
+                                <div class="fw-bold small text-dark">@member.UserName</div>
+                                <div class="text-muted" style="font-size: 11px;">@member.UserEmail</div>
+                            </div>
+                            @if (currentUserRole == "Admin" && member.UserName != currentUserName)
+                            {
+                                <div class="d-flex align-items-center gap-1">
+                                    <select class="form-select form-select-sm rounded-3 border-2 p-0.5 fw-bold text-primary" style="font-size: 10px; width: 85px;" onchange="updateMemberRole(@member.Id, this.value)">
+                                        <option value="Admin" selected="@(member.Role == "Admin")">Admin</option>
+                                        <option value="Editor" selected="@(member.Role == "Editor")">Editor</option>
+                                        <option value="ReadOnly" selected="@(member.Role == "ReadOnly")">ReadOnly</option>
+                                    </select>
+                                    <button type="button" class="btn btn-sm btn-outline-danger border-0 p-1" onclick="removeMember(@member.Id, '@member.UserName')">
+                                        ❌
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="badge bg-light text-primary border border-primary-subtle" style="font-size: 10px;">@member.Role</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-light border">
+                <h6 class="fw-bold text-dark mb-2" style="font-size: 14px;">🔑 Comparte tu Viaje</h6>
+                <p class="text-muted small mb-3">Dale este código a otros usuarios de Viatix para que se unan a planificar y compartir gastos:</p>
+                <div class="bg-white text-center p-3 rounded-3 fw-bold border text-primary fs-4 letter-spacing-2">
+                    @Model.InviteCode
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts para Chat de IA y Gráficos Financieros -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // 1. Tasas de cambio de moneda (USD es base)
+    const currencyRates = {
+        USD: 1.0,
+        EUR: 0.92,
+        VES: 36.4,
+        COP: 4000.0,
+        BRL: 5.4
+    };
+    const currencySymbols = {
+        USD: '$',
+        EUR: '€',
+        VES: 'Bs',
+        COP: '$',
+        BRL: 'R$'
+    };
+
+    let currentCurrency = 'USD';
+    let targetBudget = 1000;
+
+    function convertCurrency(currencyCode) {
+        currentCurrency = currencyCode;
+        const rate = currencyRates[currencyCode];
+        const symbol = currencySymbols[currencyCode];
+        
+        document.querySelectorAll('.convertible-amount').forEach(el => {
+            const usdVal = parseFloat(el.getAttribute('data-usd'));
+            if (isNaN(usdVal)) return;
+            const converted = usdVal * rate;
+            
+            // Formatear
+            if (currencyCode === 'VES' || currencyCode === 'COP') {
+                el.innerText = `${symbol} ${converted.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            } else {
+                el.innerText = `${symbol}${converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            }
+        });
+
+        // Guardar preferencia
+        localStorage.setItem('selectedCurrency', currencyCode);
+        checkBudgetAlert();
+    }
+
+    function updateTargetBudget(val) {
+        targetBudget = parseFloat(val);
+        if (isNaN(targetBudget) || targetBudget <= 0) targetBudget = 1000;
+        localStorage.setItem('targetBudget_@Model.Id', targetBudget);
+        
+        // Actualizar data-usd del límite de presupuesto en la alerta
+        const alertLimit = document.getElementById('budgetAlertLimit');
+        if (alertLimit) {
+            alertLimit.setAttribute('data-usd', targetBudget);
+        }
+
+        convertCurrency(currentCurrency);
+    }
+
+    function checkBudgetAlert() {
+        const totalUsd = @settlement.TotalAmount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+        const percent = (totalUsd / targetBudget) * 100;
+        
+        const banner = document.getElementById('budgetAlertBanner');
+        const percentEl = document.getElementById('budgetAlertPercent');
+        
+        if (banner && percentEl) {
+            if (percent >= 80) {
+                percentEl.innerText = percent.toFixed(1);
+                banner.classList.remove('d-none');
+                if (percent > 100) {
+                    banner.className = "alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4";
+                } else {
+                    banner.className = "alert alert-warning alert-dismissible fade show rounded-3 shadow-sm mb-4";
+                }
+            } else {
+                banner.classList.add('d-none');
+            }
+        }
+    }
+
+    // 2. Envío de preguntas predefinidas al chat
+    function sendSampleQuestion(text) {
+        document.getElementById('chatInput').value = text;
+        document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+    }
+
+    // 3. Procesamiento del chat interactivo
+    async function submitChatMessage(e) {
+        e.preventDefault();
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        input.value = '';
+        input.disabled = true;
+        const sendBtn = document.getElementById('chatSendButton');
+        sendBtn.disabled = true;
+
+        const chatBox = document.getElementById('chatMessages');
+
+        // Agregar mensaje del usuario
+        const userMsgHtml = `
+            <div class="d-flex align-self-end bg-primary text-white p-3 rounded-4 shadow-sm" style="max-width: 75%; border-top-right-radius: 0 !important;">
+                <p class="mb-0 small">${escapeHtml(text)}</p>
+            </div>
+        `;
+        chatBox.insertAdjacentHTML('beforeend', userMsgHtml);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // Agregar indicador de carga ("Pensando...")
+        const typingHtml = `
+            <div class="d-flex align-self-start bg-white text-dark p-3 rounded-4 shadow-sm border" id="aiTypingBubble" style="max-width: 75%; border-top-left-radius: 0 !important;">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                    <span class="small text-muted">Asistente IA pensando...</span>
+                </div>
+            </div>
+        `;
+        chatBox.insertAdjacentHTML('beforeend', typingHtml);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            const response = await fetch(`/Trips/Chat?id=@Model.Id&message=${encodeURIComponent(text)}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                }
+            });
+            const data = await response.json();
+            
+            // Remover indicador de carga
+            document.getElementById('aiTypingBubble').remove();
+
+            if (data.success) {
+                const aiMsgHtml = `
+                    <div class="d-flex align-self-start bg-white text-dark p-3 rounded-4 shadow-sm border" style="max-width: 75%; border-top-left-radius: 0 !important;">
+                        <p class="mb-0 small">${data.reply.replace(/\n/g, '<br>')}</p>
+                    </div>
+                `;
+                chatBox.insertAdjacentHTML('beforeend', aiMsgHtml);
+            } else {
+                chatBox.insertAdjacentHTML('beforeend', `
+                    <div class="d-flex align-self-start bg-danger text-white p-3 rounded-4 shadow-sm" style="max-width: 75%; border-top-left-radius: 0 !important;">
+                        <p class="mb-0 small">Error: ${data.reply}</p>
+                    </div>
+                `);
+            }
+        } catch (error) {
+            document.getElementById('aiTypingBubble').remove();
+            chatBox.insertAdjacentHTML('beforeend', `
+                <div class="d-flex align-self-start bg-danger text-white p-3 rounded-4 shadow-sm" style="max-width: 75%; border-top-left-radius: 0 !important;">
+                    <p class="mb-0 small">Error al conectar con la IA de Viatix.</p>
+                </div>
+            `);
+        }
+
+        input.disabled = false;
+        sendBtn.disabled = false;
+        input.focus();
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function escapeHtml(text) {
+        return text
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    // 4. Inicialización del gráfico financiero y almacenamiento local
+    document.addEventListener("DOMContentLoaded", function () {
+        // Inicializar presupuesto objetivo
+        const savedBudget = localStorage.getItem('targetBudget_@Model.Id');
+        if (savedBudget) {
+            targetBudget = parseFloat(savedBudget);
+            const input = document.getElementById('targetBudgetInput');
+            if (input) input.value = targetBudget;
+            const alertLimit = document.getElementById('budgetAlertLimit');
+            if (alertLimit) alertLimit.setAttribute('data-usd', targetBudget);
+        }
+
+        // Inicializar divisa guardada
+        const savedCurrency = localStorage.getItem('selectedCurrency') || 'USD';
+        const selector = document.getElementById('currencySelector');
+        if (selector) selector.value = savedCurrency;
+        convertCurrency(savedCurrency);
+
+        const ctx = document.getElementById('expensesChart');
+        if (ctx) {
+            const expensesData = [];
+            const expensesLabels = [];
+            
+            @foreach (var exp in expenses.Where(e => !e.Description.StartsWith("Log:") && !e.Description.StartsWith("Liquidación:")))
+            {
+                <text>
+                expensesLabels.push("@exp.Description");
+                expensesData.push(@exp.Amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
+                </text>
+            }
+
+            if (expensesData.length === 0) {
+                ctx.parentElement.innerHTML = '<p class="text-muted small mt-4">Registra gastos para generar el gráfico interactivo.</p>';
+                return;
+            }
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: expensesLabels,
+                    datasets: [{
+                        data: expensesData,
+                        backgroundColor: [
+                            '#0D6EFD', '#198754', '#DC3545', '#FFC107', '#0DCAF0', '#6F42C1', '#FD7E14'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Ejecutar animación de confeti si la liquidación fue exitosa
+        const successMsg = "@TempData["SuccessMessage"]";
+        if (successMsg && (successMsg.includes("saldó") || successMsg.includes("Liquidación") || successMsg.includes("exclusivamente") || successMsg.includes("con éxito"))) {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 150,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+    });
+
+    async function updateMemberRole(memberId, newRole) {
+        if (!confirm(`¿Deseas cambiar el rol a ${newRole}?`)) {
+            location.reload();
+            return;
+        }
+
+        try {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            const response = await fetch(`/Trips/UpdateMemberRole?memberId=${memberId}&role=${newRole}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                }
+            });
+            const data = await response.json();
+            if (data.success) {
+                alert("🎉 Rol actualizado con éxito.");
+                location.reload();
+            } else {
+                alert("Error: " + data.message);
+                location.reload();
+            }
+        } catch (error) {
+            alert("Error al conectar con el servidor.");
+            location.reload();
+        }
+    }
+
+    async function removeMember(memberId, name) {
+        if (!confirm(`¿Estás seguro de eliminar a ${name} del viaje?`)) return;
+
+        try {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            const response = await fetch(`/Trips/RemoveMember?memberId=${memberId}`, {
+                method: 'POST',
+                headers: {
+                    'RequestVerificationToken': token
+                }
+            });
+            const data = await response.json();
+            if (data.success) {
+                alert("🎉 Colaborador eliminado del viaje.");
+                location.reload();
+            } else {
+                alert("Error: " + data.message);
+            }
+        } catch (error) {
+            alert("Error al conectar con el servidor.");
+        }
+    }
+
+    function triggerSettleDebt(fromUser, toUser, amount) {
+        if (confirm(`¿Confirmas que ${fromUser} le pagó $${amount} a ${toUser}?`)) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/Expenses/AddManualActivity';
+            
+            const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (tokenInput) {
+                form.appendChild(tokenInput.cloneNode(true));
+            }
+
+            const tripIdInput = document.createElement('input');
+            tripIdInput.type = 'hidden';
+            tripIdInput.name = 'tripId';
+            tripIdInput.value = '@Model.Id';
+            form.appendChild(tripIdInput);
+
+            const descInput = document.createElement('input');
+            descInput.type = 'hidden';
+            descInput.name = 'description';
+            descInput.value = `Liquidación: ${fromUser} -> ${toUser}`;
+            form.appendChild(descInput);
+
+            const amountInput = document.createElement('input');
+            amountInput.type = 'hidden';
+            amountInput.name = 'amount';
+            amountInput.value = amount;
+            form.appendChild(amountInput);
+
+            const dateInput = document.createElement('input');
+            dateInput.type = 'hidden';
+            dateInput.name = 'date';
+            dateInput.value = new Date().toISOString().split('T')[0];
+            form.appendChild(dateInput);
+
+            const paidByInput = document.createElement('input');
+            paidByInput.type = 'hidden';
+            paidByInput.name = 'paidBy';
+            paidByInput.value = fromUser;
+            form.appendChild(paidByInput);
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>

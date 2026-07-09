@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Viatix.Mobile.Views.ProfilePage"
+             Title="Mi Perfil"
+             BackgroundColor="#F8FAFC">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            <!-- Bloque de Cabecera / Avatar -->
+            <Border Stroke="Transparent" BackgroundColor="#0F172A" StrokeShape="RoundRectangle 16" Padding="25">
+                <VerticalStackLayout Spacing="12" HorizontalOptions="Center">
+                    <Border HeightRequest="80" WidthRequest="80" StrokeShape="RoundRectangle 40" Stroke="White" StrokeThickness="3" BackgroundColor="White" HorizontalOptions="Center">
+                        <Label x:Name="AvatarLabel" Text="U" FontSize="36" FontAttributes="Bold" TextColor="#0F172A" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Label x:Name="NameLabel" Text="Cargando nombre..." FontSize="20" FontAttributes="Bold" TextColor="White" HorizontalOptions="Center" />
+                    <Label x:Name="EmailLabel" Text="Cargando correo..." FontSize="13" TextColor="#94A3B8" HorizontalOptions="Center" />
+                    <Border Stroke="Transparent" BackgroundColor="#1E293B" StrokeShape="RoundRectangle 8" Padding="12,4" HorizontalOptions="Center">
+                        <Label x:Name="RoleLabel" Text="TRAVELER" FontSize="11" FontAttributes="Bold" TextColor="#38BDF8" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Bloque de Estadísticas -->
+            <Label Text="📊 Resumen de Actividad" FontSize="16" FontAttributes="Bold" TextColor="#0F172A" Margin="5,10,0,0" />
+            
+            <Grid ColumnDefinitions="*, *" RowDefinitions="Auto, Auto" ColumnSpacing="12" RowSpacing="12">
+                <!-- Viajes -->
+                <Border Grid.Row="0" Grid.Column="0" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" BackgroundColor="White" Padding="15">
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="📅 Viajes" FontSize="12" TextColor="#64748B" HorizontalOptions="Center" />
+                        <Label x:Name="TripCountLabel" Text="0" FontSize="24" FontAttributes="Bold" TextColor="#00B4D8" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Transacciones -->
+                <Border Grid.Row="0" Grid.Column="1" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" BackgroundColor="White" Padding="15">
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="🧾 Gastos" FontSize="12" TextColor="#64748B" HorizontalOptions="Center" />
+                        <Label x:Name="ExpenseCountLabel" Text="0" FontSize="24" FontAttributes="Bold" TextColor="#F59E0B" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Gastos Totales Pagados -->
+                <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" BackgroundColor="White" Padding="15">
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="💰 Total Personal Pagado (USD)" FontSize="12" TextColor="#64748B" HorizontalOptions="Center" />
+                        <Label x:Name="TotalSpentLabel" Text="$0.00" FontSize="26" FontAttributes="Bold" TextColor="#16A34A" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Preferencias -->
+            <Label Text="⚙️ Preferencias" FontSize="16" FontAttributes="Bold" TextColor="#0F172A" Margin="5,10,0,0" />
+
+            <Border Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" BackgroundColor="White" Padding="15">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Divisa de Preferencia" FontSize="13" FontAttributes="Bold" TextColor="#475569" />
+                    <Border Stroke="#DEE2E6" StrokeShape="RoundRectangle 8" Padding="5,0" BackgroundColor="#F8FAFC">
+                        <Picker x:Name="PrefCurrencyPicker" SelectedIndexChanged="OnPrefCurrencyChanged" HeightRequest="45" FontSize="14" TextColor="#0F172A">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}">
+                                    <x:String>USD</x:String>
+                                    <x:String>EUR</x:String>
+                                    <x:String>VES</x:String>
+                                    <x:String>COP</x:String>
+                                    <x:String>BRL</x:String>
+                                </x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
+                    </Border>
+                    <Label Text="Esta divisa se aplicará por defecto al cargar los tableros financieros." FontSize="11" TextColor="#64748B" Margin="2,0" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

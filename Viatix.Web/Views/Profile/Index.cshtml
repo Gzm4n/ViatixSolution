@@ -1,0 +1,87 @@
+@{
+    ViewData["Title"] = "Mi Perfil - Viatix";
+    var userName = ViewBag.UserName as string ?? "Usuario";
+    var userEmail = ViewBag.UserEmail as string ?? "";
+    var userRole = ViewBag.UserRole as string ?? "Traveler";
+    var tripCount = ViewBag.TripCount is int tc ? tc : 0;
+    var totalSpent = ViewBag.TotalSpent is decimal ts ? ts : 0m;
+    var expenseCount = ViewBag.ExpenseCount is int ec ? ec : 0;
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Tarjeta de Perfil de Usuario -->
+            <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden mb-4">
+                <div class="bg-primary p-5 text-center text-white position-relative">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-white text-primary rounded-circle fw-bold shadow-sm" style="width: 100px; height: 100px; font-size: 40px; border: 4px solid #fff;">
+                        @(userName.Substring(0, 1).ToUpper())
+                    </div>
+                    <h3 class="fw-bold mt-3 mb-1">@userName</h3>
+                    <p class="text-white-50 mb-0">@userEmail</p>
+                    <span class="badge bg-light text-primary mt-2 border border-primary-subtle px-3 py-2">Rol: @userRole</span>
+                </div>
+                
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-dark mb-4 border-bottom pb-2">📊 Resumen de Actividad</h5>
+                    
+                    <!-- Estadísticas del viajero -->
+                    <div class="row text-center g-3 mb-4">
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <h2 class="fw-bold text-primary mb-1">@tripCount</h2>
+                                <span class="text-muted small">Viajes Creados</span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <h2 class="fw-bold text-success mb-1">$@totalSpent.ToString("N2")</h2>
+                                <span class="text-muted small">Gastos Pagados</span>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded-3 border">
+                                <h2 class="fw-bold text-warning mb-1">@expenseCount</h2>
+                                <span class="text-muted small">Transacciones</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Configuración General -->
+                    <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">⚙️ Configuración General</h5>
+                    <form onsubmit="saveProfilePreferences(event)">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted small">Divisa de Preferencia</label>
+                            <select id="profileCurrency" class="form-select rounded-3 border-2">
+                                <option value="USD">💵 USD ($) - Dólar Estadounidense</option>
+                                <option value="EUR">💶 EUR (€) - Euro</option>
+                                <option value="VES">🇻🇪 VES (Bs) - Bolívar Venezolano</option>
+                                <option value="COP">🇨🇴 COP ($) - Peso Colombiano</option>
+                                <option value="BRL">🇧🇷 BRL (R$) - Real Brasileño</option>
+                            </select>
+                            <div class="form-text text-muted small">Esta moneda se aplicará por defecto en los tableros generales del sistema.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary rounded-3 fw-bold px-4">Guardar Preferencias</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const savedCurrency = localStorage.getItem('selectedCurrency') || 'USD';
+        const select = document.getElementById('profileCurrency');
+        if (select) select.value = savedCurrency;
+    });
+
+    function saveProfilePreferences(e) {
+        e.preventDefault();
+        const select = document.getElementById('profileCurrency');
+        if (select) {
+            localStorage.setItem('selectedCurrency', select.value);
+            alert("🎉 Preferencias de moneda guardadas con éxito.");
+        }
+    }
+</script>

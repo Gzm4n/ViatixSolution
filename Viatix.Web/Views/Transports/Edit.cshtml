@@ -1,0 +1,51 @@
+@model Viatix.Core.Entities.Transport
+
+@{
+    ViewData["Title"] = "Editar Transporte";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm rounded-4 border-0">
+                <div class="card-header bg-dark text-white rounded-top-4">
+                    <h4 class="mb-0">✏️ Editar Transporte</h4>
+                </div>
+                <div class="card-body p-4">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger rounded-3">
+                            <asp-validation-summary model-only="true" class="mb-0" />
+                        </div>
+                    }
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="TripId" />
+
+                        <div class="mb-3">
+                            <label asp-for="Type" class="form-label fw-semibold">Tipo de Transporte</label>
+                            <input asp-for="Type" class="form-control rounded-3" placeholder="Ej. Avión, Autobús, Tren" required />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Provider" class="form-label fw-semibold">Proveedor / Compañía</label>
+                            <input asp-for="Provider" class="form-control rounded-3" placeholder="Ej. Avianca, Latam, Uber" required />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Price" class="form-label fw-semibold">Precio ($)</label>
+                            <input asp-for="Price" class="form-control rounded-3" type="number" step="0.01" min="0" required />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="DepartureTime" class="form-label fw-semibold">Fecha y Hora de Salida</label>
+                            <input asp-for="DepartureTime" class="form-control rounded-3" type="datetime-local" required />
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <a href="javascript:history.back()" class="btn btn-outline-secondary flex-fill rounded-3">Cancelar</a>
+                            <button type="submit" class="btn btn-dark flex-fill rounded-3 fw-bold">💾 Guardar Cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

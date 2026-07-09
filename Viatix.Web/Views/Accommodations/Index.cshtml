@@ -1,0 +1,41 @@
+@model IEnumerable<Viatix.Core.Entities.Accommodation>
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-4">
+        <h2 class="mb-0">Alojamientos Viatix</h2>
+        <a asp-action="Create" class="btn btn-success d-flex align-items-center gap-2">
+            <span>+ Agregar Nuevo Alojamiento</span>
+        </a>
+    </div>
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <img src="@item.ImageUrl" class="card-img-top" alt="@item.Name" style="height: 200px; object-fit: cover;">
+                    <div class="card-body">
+                        <h5 class="card-title">@item.Name</h5>
+                        <p class="card-text">📍 @item.Location</p>
+                        <h6 class="text-primary">$@item.PricePerNight por noche</h6>
+                    </div>
+                    <div class="card-footer bg-white border-0 pt-0 pb-3">
+                        @if (!string.IsNullOrEmpty(item.DeepLinkUrl))
+                        {
+                            <a href="@item.DeepLinkUrl" target="_blank" class="btn btn-primary w-100 mb-2">
+                                Reservar en Airbnb/Booking
+                            </a>
+                        }
+                        else
+                        {
+                            <button class="btn btn-outline-secondary w-100 mb-2" disabled>No disponible</button>
+                        }
+                        <div class="d-flex justify-content-between gap-2 mt-2">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning w-50">Editar</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger w-50">Eliminar</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

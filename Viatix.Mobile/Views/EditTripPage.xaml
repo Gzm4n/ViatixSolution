@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Viatix.Mobile.Views.EditTripPage"
+             Title="Editar Viaje"
+             BackgroundColor="#F8F9FA">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="25" Spacing="15">
+            <Label Text="Destino" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+            <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                <Entry x:Name="DestinationEntry" TextColor="#0F172A" Placeholder="Ej. Paris, France" HeightRequest="45" Margin="10,0" />
+            </Frame>
+
+            <Label Text="Fecha de Inicio" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+            <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                <DatePicker x:Name="StartDatePicker" TextColor="#0F172A" HeightRequest="45" Margin="10,0" />
+            </Frame>
+
+            <Label Text="Fecha de Fin" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+            <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                <DatePicker x:Name="EndDatePicker" TextColor="#0F172A" HeightRequest="45" Margin="10,0" />
+            </Frame>
+
+            <Label Text="Estado del Viaje" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+            <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                <Picker x:Name="StatusPicker" TextColor="#0F172A" HeightRequest="45" Margin="10,0" SelectedIndex="0">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>Planificado</x:String>
+                            <x:String>En Curso</x:String>
+                            <x:String>Completado</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+            </Frame>
+
+            <!-- Botones -->
+            <Button Text="Guardar Cambios" Clicked="OnSaveChangesClicked" BackgroundColor="#0D6EFD" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="50" Margin="0,15,0,0" />
+            <Button Text="Cancelar" Clicked="OnCancelClicked" BackgroundColor="Transparent" TextColor="#DC3545" BorderColor="#DC3545" BorderWidth="2" CornerRadius="8" HeightRequest="50" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

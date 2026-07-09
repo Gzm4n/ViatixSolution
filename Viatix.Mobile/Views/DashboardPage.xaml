@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Viatix.Mobile.Views.DashboardPage"
+             Title="Estadísticas"
+             BackgroundColor="#F8FAFC">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+            <!-- Selector de Divisa -->
+            <Grid ColumnDefinitions="*, Auto" VerticalOptions="Center">
+                <Label Grid.Column="0" Text="📊 Estadísticas Globales" FontSize="18" FontAttributes="Bold" TextColor="#0F172A" VerticalOptions="Center" />
+                <Border Grid.Column="1" Stroke="#DEE2E6" StrokeShape="RoundRectangle 8" Padding="5,0" WidthRequest="95" HeightRequest="34">
+                    <Picker x:Name="DashCurrencyPicker" SelectedIndexChanged="OnDashCurrencyChanged" FontSize="11" TextColor="#0D6EFD" FontAttributes="Bold" HorizontalTextAlignment="Center">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>USD</x:String>
+                                <x:String>EUR</x:String>
+                                <x:String>VES</x:String>
+                                <x:String>COP</x:String>
+                                <x:String>BRL</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                </Border>
+            </Grid>
+
+            <!-- Tarjetas de Métricas Principales -->
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
+                <!-- Viajes Planificados -->
+                <Border Grid.Column="0" Stroke="Transparent" BackgroundColor="White" StrokeShape="RoundRectangle 12" Padding="15">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Viajes Planificados" FontSize="11" TextColor="#64748B" />
+                        <Label x:Name="TripsCountLabel" Text="0" FontSize="36" FontAttributes="Bold" TextColor="#0F172A" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Gasto Acumulado -->
+                <Border Grid.Column="1" Stroke="Transparent" BackgroundColor="#0F172A" StrokeShape="RoundRectangle 12" Padding="15">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="Gasto Acumulado" FontSize="11" TextColor="#94A3B8" />
+                        <Label x:Name="TotalAccumulatedLabel" Text="$0.00" FontSize="18" FontAttributes="Bold" TextColor="#10B981" VerticalOptions="EndAndExpand" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Distribución / Carga Financiera -->
+            <Label Text="📈 Carga Financiera por Categoría" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" Margin="5,10,0,0" />
+
+            <Border Stroke="#E2E8F0" StrokeShape="RoundRectangle 12" BackgroundColor="White" Padding="20">
+                <VerticalStackLayout Spacing="20">
+                    <!-- Alojamientos -->
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <Label Grid.Column="0" Text="🏨 Alojamientos" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                            <Label x:Name="LodgingSpentLabel" Grid.Column="1" Text="$0.00" FontSize="13" FontAttributes="Bold" TextColor="#00B4D8" />
+                        </Grid>
+                        <ProgressBar x:Name="LodgingProgressBar" Progress="0.0" ProgressColor="#00B4D8" HeightRequest="8" />
+                        <Label x:Name="LodgingPercentLabel" Text="0.0% del total de gastos" FontSize="10" TextColor="#64748B" />
+                    </VerticalStackLayout>
+
+                    <!-- Transporte -->
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <Label Grid.Column="0" Text="🚌 Transporte" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                            <Label x:Name="TransportSpentLabel" Grid.Column="1" Text="$0.00" FontSize="13" FontAttributes="Bold" TextColor="#16A34A" />
+                        </Grid>
+                        <ProgressBar x:Name="TransportProgressBar" Progress="0.0" ProgressColor="#16A34A" HeightRequest="8" />
+                        <Label x:Name="TransportPercentLabel" Text="0.0% del total de gastos" FontSize="10" TextColor="#64748B" />
+                    </VerticalStackLayout>
+
+                    <!-- Ocio/Actividades -->
+                    <VerticalStackLayout Spacing="6">
+                        <Grid ColumnDefinitions="*, Auto">
+                            <Label Grid.Column="0" Text="🎡 Ocio y Actividades" FontSize="13" FontAttributes="Bold" TextColor="#334155" />
+                            <Label x:Name="ActivitiesSpentLabel" Grid.Column="1" Text="$0.00" FontSize="13" FontAttributes="Bold" TextColor="#F59E0B" />
+                        </Grid>
+                        <ProgressBar x:Name="ActivitiesProgressBar" Progress="0.0" ProgressColor="#F59E0B" HeightRequest="8" />
+                        <Label x:Name="ActivitiesPercentLabel" Text="0.0% del total de gastos" FontSize="10" TextColor="#64748B" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Viatix.Mobile.Views.AddTripPage"
+             Title="Planificar Nuevo Viaje"
+             BackgroundColor="#F8F9FA">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="25" Spacing="15">
+            <Label Text="Destino" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+            <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                <Entry x:Name="DestinationEntry" Placeholder="Ej. New York, USA" PlaceholderColor="#94A3B8" TextColor="#0F172A" HeightRequest="45" Margin="10,0" />
+            </Frame>
+
+            <Label Text="Fecha de Inicio" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+            <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                <DatePicker x:Name="StartDatePicker" TextColor="#0F172A" HeightRequest="45" Margin="10,0" />
+            </Frame>
+
+            <Label Text="Fecha de Fin" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+            <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                <DatePicker x:Name="EndDatePicker" TextColor="#0F172A" HeightRequest="45" Margin="10,0" />
+            </Frame>
+
+            <!-- Activador de Planificación con IA -->
+            <HorizontalStackLayout Spacing="10" Margin="0,5">
+                <Switch x:Name="IaPlanSwitch" IsToggled="False" />
+                <Label Text="✨ Planificar con IA (Gemini)" VerticalOptions="Center" FontAttributes="Bold" TextColor="#0D6EFD" />
+            </HorizontalStackLayout>
+
+            <!-- Campos Condicionales de IA (visibles si IaPlanSwitch está encendido) -->
+            <VerticalStackLayout Spacing="15" IsVisible="{Binding Source={x:Reference IaPlanSwitch}, Path=IsToggled}">
+                <Label Text="Cantidad de Viajeros" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+                <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                    <Entry x:Name="PeopleCountEntry" Text="2" Keyboard="Numeric" PlaceholderColor="#94A3B8" TextColor="#0F172A" HeightRequest="45" Margin="10,0" />
+                </Frame>
+
+                <Label Text="Presupuesto Objetivo ($)" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+                <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                    <Entry x:Name="BudgetEntry" Text="1000" Keyboard="Numeric" PlaceholderColor="#94A3B8" TextColor="#0F172A" HeightRequest="45" Margin="10,0" />
+                </Frame>
+
+                <Label Text="Estilo de Viaje" FontSize="14" FontAttributes="Bold" TextColor="#495057" />
+                <Frame BorderColor="#DEE2E6" CornerRadius="8" Padding="0" HasShadow="False" BackgroundColor="White">
+                    <Picker x:Name="TravelStylePicker" Title="Selecciona estilo..." TitleColor="#64748B" TextColor="#0F172A" HeightRequest="45" Margin="10,0" SelectedIndex="0">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>Estándar</x:String>
+                                <x:String>Económico</x:String>
+                                <x:String>Familiar</x:String>
+                                <x:String>Lujo</x:String>
+                                <x:String>Aventura</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                </Frame>
+            </VerticalStackLayout>
+
+            <!-- Botones -->
+            <Button Text="Guardar Viaje" Clicked="OnSaveTripClicked" BackgroundColor="#198754" TextColor="White" FontAttributes="Bold" CornerRadius="8" HeightRequest="50" Margin="0,15,0,0" />
+            <Button Text="Cancelar" Clicked="OnCancelClicked" BackgroundColor="Transparent" TextColor="#DC3545" BorderColor="#DC3545" BorderWidth="2" CornerRadius="8" HeightRequest="50" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

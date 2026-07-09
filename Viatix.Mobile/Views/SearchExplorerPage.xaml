@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Viatix.Mobile.Views.SearchExplorerPage"
+             Title="🔍 Explorar Destinos"
+             BackgroundColor="#F8FAFC">
+
+    <Grid RowDefinitions="Auto, Auto, *">
+        <!-- Barra de Búsqueda -->
+        <Border Grid.Row="0" Margin="15,12,15,6" Padding="0" Stroke="#E2E8F0" StrokeThickness="1.5" StrokeShape="RoundRectangle 10" BackgroundColor="White">
+            <Grid ColumnDefinitions="*, Auto" HeightRequest="52">
+                <Entry x:Name="SearchEntry" Placeholder="¿A dónde viajas? (Ej. Miami, Paris)" Margin="12,0" VerticalOptions="Center" ReturnCommand="{Binding SearchCommand}" TextColor="#0F172A" />
+                <Button Grid.Column="1" Text="Buscar" Clicked="OnSearchClicked" BackgroundColor="#00B4D8" TextColor="White" FontAttributes="Bold" WidthRequest="90" HeightRequest="52" CornerRadius="0" />
+            </Grid>
+        </Border>
+
+        <!-- Segmented Control de Búsqueda -->
+        <Grid Grid.Row="1" ColumnDefinitions="*, *, *" Margin="15,6,15,12" ColumnSpacing="8">
+            <Button x:Name="BtnLodging" Grid.Column="0" Text="🏨 Hospedajes" Clicked="OnTabClicked" CommandParameter="Lodging" BackgroundColor="#00B4D8" TextColor="White" CornerRadius="10" HeightRequest="42" Padding="0" FontSize="11" FontAttributes="Bold" />
+            <Button x:Name="BtnTransport" Grid.Column="1" Text="✈️ Vuelos" Clicked="OnTabClicked" CommandParameter="Transport" BackgroundColor="#F1F5F9" TextColor="#475569" CornerRadius="10" HeightRequest="42" Padding="0" FontSize="11" FontAttributes="Bold" />
+            <Button x:Name="BtnLeisure" Grid.Column="2" Text="🎡 Atracciones" Clicked="OnTabClicked" CommandParameter="Leisure" BackgroundColor="#F1F5F9" TextColor="#475569" CornerRadius="10" HeightRequest="42" Padding="0" FontSize="11" FontAttributes="Bold" />
+        </Grid>
+
+        <!-- Listas de Resultados -->
+        <Grid Grid.Row="2" Margin="15,0,15,15">
+            <!-- 1. HOSPEDAJES -->
+            <ScrollView x:Name="LodgingSection" IsVisible="True">
+                <CollectionView x:Name="LodgingCollectionView" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="Busca un destino para ver hospedajes reales." Margin="20" HorizontalOptions="Center" TextColor="#64748B" HorizontalTextAlignment="Center" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,12" Padding="15" Stroke="#E2E8F0" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" BackgroundColor="White">
+                                <VerticalStackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <Label Grid.Column="0" Text="{Binding Name}" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" />
+                                        <Label Grid.Column="1" Text="{Binding Rating, StringFormat='⭐ {0:F1}'}" FontSize="14" FontAttributes="Bold" TextColor="#F59E0B" />
+                                    </Grid>
+                                    <Label Text="{Binding Location}" FontSize="12" TextColor="#64748B" />
+                                    <Label Text="{Binding Price, StringFormat='${0:N0} / noche'}" FontSize="14" FontAttributes="Bold" TextColor="#00B4D8" />
+                                    
+                                    <Grid ColumnDefinitions="*, *" ColumnSpacing="8" Margin="0,5,0,0">
+                                        <Button Grid.Column="0" Text="Booking (Link)" Clicked="OnOpenUrlClicked" CommandParameter="{Binding DeepLinkUrl}" HeightRequest="40" BackgroundColor="#F1F5F9" TextColor="#475569" CornerRadius="8" FontSize="12" />
+                                        <Button Grid.Column="1" Text="Importar" Clicked="OnImportLodgingClicked" CommandParameter="{Binding .}" HeightRequest="40" BackgroundColor="#10B981" TextColor="White" CornerRadius="8" FontSize="12" FontAttributes="Bold" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+
+            <!-- 2. TRANSPORTE -->
+            <ScrollView x:Name="TransportSection" IsVisible="False">
+                <CollectionView x:Name="TransportCollectionView" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="Busca un destino para ver vuelos sugeridos." Margin="20" HorizontalOptions="Center" TextColor="#64748B" HorizontalTextAlignment="Center" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,12" Padding="15" Stroke="#E2E8F0" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" BackgroundColor="White">
+                                <VerticalStackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <Label Grid.Column="0" Text="{Binding Name}" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" />
+                                        <Label Grid.Column="1" Text="{Binding Price, StringFormat='${0:N0}'}" FontSize="15" FontAttributes="Bold" TextColor="#16A34A" />
+                                    </Grid>
+                                    <Label Text="{Binding Location, StringFormat='Ruta: {0}'}" FontSize="12" TextColor="#64748B" />
+                                    <Label Text="{Binding Description}" FontSize="12" TextColor="#64748B" />
+
+                                    <Grid ColumnDefinitions="*, *" ColumnSpacing="8" Margin="0,5,0,0">
+                                        <Button Grid.Column="0" Text="Buscar Tarifa" Clicked="OnOpenUrlClicked" CommandParameter="{Binding DeepLinkUrl}" HeightRequest="40" BackgroundColor="#F1F5F9" TextColor="#475569" CornerRadius="8" FontSize="12" />
+                                        <Button Grid.Column="1" Text="Importar" Clicked="OnImportTransportClicked" CommandParameter="{Binding .}" HeightRequest="40" BackgroundColor="#10B981" TextColor="White" CornerRadius="8" FontSize="12" FontAttributes="Bold" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+
+            <!-- 3. OCIO -->
+            <ScrollView x:Name="LeisureSection" IsVisible="False">
+                <CollectionView x:Name="LeisureCollectionView" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <Label Text="Busca un destino para ver actividades de ocio." Margin="20" HorizontalOptions="Center" TextColor="#64748B" HorizontalTextAlignment="Center" />
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,12" Padding="15" Stroke="#E2E8F0" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" BackgroundColor="White">
+                                <VerticalStackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <Label Grid.Column="0" Text="{Binding Name}" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" />
+                                        <Label Grid.Column="1" Text="{Binding Price, StringFormat='${0:N0}'}" FontSize="14" FontAttributes="Bold" TextColor="#16A34A" />
+                                    </Grid>
+                                    <Label Text="{Binding Description}" FontSize="12" TextColor="#64748B" />
+
+                                    <Grid ColumnDefinitions="*, *" ColumnSpacing="8" Margin="0,5,0,0">
+                                        <Button Grid.Column="0" Text="Ver Mapa" Clicked="OnOpenUrlClicked" CommandParameter="{Binding DeepLinkUrl}" HeightRequest="40" BackgroundColor="#F1F5F9" TextColor="#475569" CornerRadius="8" FontSize="12" />
+                                        <Button Grid.Column="1" Text="Importar Gasto" Clicked="OnImportLeisureClicked" CommandParameter="{Binding .}" HeightRequest="40" BackgroundColor="#10B981" TextColor="White" CornerRadius="8" FontSize="12" FontAttributes="Bold" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>

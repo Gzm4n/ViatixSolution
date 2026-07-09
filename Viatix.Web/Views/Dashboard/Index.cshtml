@@ -1,0 +1,210 @@
+@{
+    ViewData["Title"] = "Tablero de Estadísticas - Viatix";
+    var tripCount = ViewBag.TripCount is int tc ? tc : 0;
+    var totalSpent = ViewBag.TotalSpent is decimal ts ? ts : 0m;
+    var lodgingSpent = ViewBag.LodgingSpent is decimal ls ? ls : 0m;
+    var transportSpent = ViewBag.TransportSpent is decimal trs ? trs : 0m;
+    var activitiesSpent = ViewBag.ActivitiesSpent is decimal act ? act : 0m;
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark mb-0">📊 Estadísticas Globales de Viaje</h2>
+        <!-- Selector de Moneda -->
+        <select id="dashboardCurrency" class="form-select border-2 fw-bold text-primary" style="width: 140px;" onchange="convertDashboardCurrency(this.value)">
+            <option value="USD">💵 USD ($)</option>
+            <option value="EUR">💶 EUR (€)</option>
+            <option value="VES">🇻🇪 VES (Bs)</option>
+            <option value="COP">🇨🇴 COP ($)</option>
+            <option value="BRL">🇧🇷 BRL (R$)</option>
+        </select>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Tarjeta de Viajes Totales -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h5 class="text-muted small fw-bold mb-1">Viajes Totales</h5>
+                    <p class="text-muted small">Cantidad de aventuras planificadas en el ecosistema Viatix.</p>
+                </div>
+                <h1 class="fw-bold text-primary mb-0 mt-3" style="font-size: 56px;">@tripCount</h1>
+            </div>
+        </div>
+
+        <!-- Tarjeta de Gasto Total -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h5 class="text-white-50 small fw-bold mb-1">Gasto Acumulado en el Ecosistema</h5>
+                    <p class="text-white-50 small">Consolidado general de presupuestos invertidos en viajes.</p>
+                </div>
+                <h1 class="fw-bold text-success mb-0 mt-3" style="font-size: 48px;">
+                    <span class="convertible-amount" data-usd="@totalSpent.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">$@totalSpent.ToString("N2")</span>
+                </h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráficos Consolidados -->
+    <div class="row g-4">
+        <!-- Gráfico de distribución de gastos -->
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100">
+                <h5 class="fw-bold text-dark mb-4">📈 Carga Financiera Consolidada</h5>
+                <div style="height: 300px; position: relative;">
+                    <canvas id="dashboardExpensesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- desglose de montos por categoría -->
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm rounded-4 bg-white p-4 h-100">
+                <h5 class="fw-bold text-dark mb-4">🔍 Desglose por Categoría</h5>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fs-4">🏨</span>
+                            <div>
+                                <span class="fw-bold text-dark d-block">Alojamientos</span>
+                                <span class="text-muted small">Hoteles, hostales y departamentos</span>
+                            </div>
+                        </div>
+                        <span class="fw-bold text-primary fs-5">
+                            <span class="convertible-amount" data-usd="@lodgingSpent.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">$@lodgingSpent.ToString("N2")</span>
+                        </span>
+                    </li>
+                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fs-4">🚌</span>
+                            <div>
+                                <span class="fw-bold text-dark d-block">Transporte</span>
+                                <span class="text-muted small">Vuelos, autobuses y trenes</span>
+                            </div>
+                        </div>
+                        <span class="fw-bold text-success fs-5">
+                            <span class="convertible-amount" data-usd="@transportSpent.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">$@transportSpent.ToString("N2")</span>
+                        </span>
+                    </li>
+                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fs-4">🎡</span>
+                            <div>
+                                <span class="fw-bold text-dark d-block">Ocio y Actividades</span>
+                                <span class="text-muted small">Cenas, tours y entradas</span>
+                            </div>
+                        </div>
+                        <span class="fw-bold text-warning fs-5">
+                            <span class="convertible-amount" data-usd="@activitiesSpent.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)">$@activitiesSpent.ToString("N2")</span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts para Gráficos y Multidivisas -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const currencyRates = {
+        USD: 1.0,
+        EUR: 0.92,
+        VES: 36.4,
+        COP: 4000.0,
+        BRL: 5.4
+    };
+    const currencySymbols = {
+        USD: '$',
+        EUR: '€',
+        VES: 'Bs',
+        COP: '$',
+        BRL: 'R$'
+    };
+
+    let chartInstance = null;
+
+    function convertDashboardCurrency(currencyCode) {
+        const rate = currencyRates[currencyCode];
+        const symbol = currencySymbols[currencyCode];
+        
+        document.querySelectorAll('.convertible-amount').forEach(el => {
+            const usdVal = parseFloat(el.getAttribute('data-usd'));
+            if (isNaN(usdVal)) return;
+            const converted = usdVal * rate;
+            
+            if (currencyCode === 'VES' || currencyCode === 'COP') {
+                el.innerText = `${symbol} ${converted.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            } else {
+                el.innerText = `${symbol}${converted.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            }
+        });
+
+        localStorage.setItem('selectedCurrency', currencyCode);
+        
+        // Re-dibujar el gráfico con la moneda seleccionada
+        renderChart(rate, symbol);
+    }
+
+    function renderChart(rate, symbol) {
+        const ctx = document.getElementById('dashboardExpensesChart');
+        if (!ctx) return;
+
+        const rawData = [
+            @lodgingSpent.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
+            @transportSpent.ToString("F2", System.Globalization.CultureInfo.InvariantCulture),
+            @activitiesSpent.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)
+        ];
+
+        const convertedData = rawData.map(val => val * rate);
+
+        if (chartInstance) {
+            chartInstance.destroy();
+        }
+
+        chartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Alojamientos', 'Transporte', 'Ocio y Actividades'],
+                datasets: [{
+                    data: convertedData,
+                    backgroundColor: ['#0D6EFD', '#198754', '#FFC107'],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                size: 13,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const val = context.raw;
+                                return ` ${context.label}: ${symbol}${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const savedCurrency = localStorage.getItem('selectedCurrency') || 'USD';
+        const selector = document.getElementById('dashboardCurrency');
+        if (selector) selector.value = savedCurrency;
+        
+        convertDashboardCurrency(savedCurrency);
+    });
+</script>

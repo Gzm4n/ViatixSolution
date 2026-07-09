@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Viatix.Mobile.Views.LoginPage"
+             Title="Bienvenido a Viatix"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#FFFFFF">
+
+    <ScrollView>
+        <Grid RowDefinitions="*, Auto" Padding="30" VerticalOptions="CenterAndExpand">
+            <VerticalStackLayout Grid.Row="0" Spacing="25" VerticalOptions="Center">
+                <!-- Logo Viatix -->
+                <Image Source="logo.jpg" HeightRequest="140" HorizontalOptions="Center" Aspect="AspectFit" Margin="0,30,0,10" />
+                
+                <Label Text="Viatix" FontSize="36" FontAttributes="Bold" HorizontalOptions="Center" TextColor="#0F172A" />
+                <Label Text="Planifica y divide gastos de tus viajes grupales en segundos con inteligencia artificial." FontSize="15" TextColor="#64748B" HorizontalOptions="Center" HorizontalTextAlignment="Center" Margin="10,0,10,20" />
+
+                <!-- Formularios -->
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Correo Electrónico" FontSize="12" FontAttributes="Bold" TextColor="#475569" Margin="5,0" />
+                    <Border Stroke="#E2E8F0" StrokeThickness="2" StrokeShape="RoundRectangle 10" BackgroundColor="#F8FAFC" Padding="5,2">
+                        <Entry x:Name="EmailEntry" Placeholder="nombre@ejemplo.com" Keyboard="Email" HeightRequest="45" TextColor="#1E293B" Margin="10,0" />
+                    </Border>
+
+                    <Label Text="Contraseña" FontSize="12" FontAttributes="Bold" TextColor="#475569" Margin="5,0" />
+                    <Border Stroke="#E2E8F0" StrokeThickness="2" StrokeShape="RoundRectangle 10" BackgroundColor="#F8FAFC" Padding="5,2">
+                        <Entry x:Name="PasswordEntry" Placeholder="••••••••" IsPassword="True" HeightRequest="45" TextColor="#1E293B" Margin="10,0" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <!-- Indicador de carga -->
+                <ActivityIndicator x:Name="LoadingIndicator" IsRunning="False" HorizontalOptions="Center" Color="#00B4D8" />
+
+                <!-- Botones Premium -->
+                <Button Text="Ingresar a Viatix" Clicked="OnLoginClicked" CornerRadius="12" BackgroundColor="#0F172A" TextColor="White" FontAttributes="Bold" HeightRequest="52" FontSize="16" Margin="0,15,0,0" CharacterSpacing="0.5" />
+            </VerticalStackLayout>
+
+            <HorizontalStackLayout Grid.Row="1" HorizontalOptions="Center" Margin="0,30,0,10" Spacing="5">
+                <Label Text="¿No tienes una cuenta?" TextColor="#64748B" FontSize="14" />
+                <Label Text="Regístrate" TextColor="#00B4D8" FontAttributes="Bold" FontSize="14">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnRegisterClicked" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </HorizontalStackLayout>
+        </Grid>
+    </ScrollView>
+</ContentPage>

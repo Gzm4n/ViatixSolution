@@ -1,0 +1,42 @@
+@model Viatix.Core.Entities.Expense
+
+@{
+    ViewData["Title"] = "Eliminar Gasto";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">¿Estás seguro de que deseas eliminar este gasto?</h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Se removerá este registro contable del balance del viaje.</p>
+                    <hr />
+                    <dl class="row">
+                        <dt class="col-sm-4">Descripción</dt>
+                        <dd class="col-sm-8">@Model.Description</dd>
+
+                        <dt class="col-sm-4">Monto</dt>
+                        <dd class="col-sm-8 text-danger fw-bold">$@Model.Amount.ToString("N2")</dd>
+
+                        <dt class="col-sm-4">Fecha</dt>
+                        <dd class="col-sm-8">📅 @Model.Date.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-4">Pagado Por</dt>
+                        <dd class="col-sm-8"><span class="badge bg-secondary">@Model.PaidBy</span></dd>
+                    </dl>
+
+                    <form asp-action="Delete" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+                            <button type="submit" class="btn btn-danger">Eliminar Gasto</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

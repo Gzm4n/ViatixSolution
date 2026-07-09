@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Viatix.Mobile.Views.TripsPage"
+             Title="✈️ Mis Viajes"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#F8FAFC">
+
+    <Grid RowDefinitions="Auto, Auto, Auto, *">
+        <!-- Cabecera Premium con Logotipo -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto, Auto" Padding="15,12" BackgroundColor="White" ColumnSpacing="6">
+            <Image Grid.Column="0" Source="logo.jpg" HeightRequest="36" WidthRequest="36" Aspect="AspectFit" VerticalOptions="Center" />
+            <Label Grid.Column="1" Text="Viatix" FontSize="22" FontAttributes="Bold" TextColor="#0F172A" VerticalOptions="Center" Margin="5,0" />
+            <Button Grid.Column="2" Text="🔑 Unirse" Clicked="OnJoinTripClicked" BackgroundColor="#10B981" TextColor="White" CornerRadius="8" HeightRequest="38" Padding="10,0" FontSize="11" FontAttributes="Bold" />
+            <Button Grid.Column="3" Text="➕ Nuevo" Clicked="OnAddTripClicked" BackgroundColor="#00B4D8" TextColor="White" CornerRadius="8" HeightRequest="38" Padding="10,0" FontSize="11" FontAttributes="Bold" />
+        </Grid>
+
+        <!-- Banner de Alerta en tiempo real de SignalR -->
+        <Frame x:Name="NotificationBanner" Grid.Row="1" Margin="15,10,15,5" Padding="15,10" BackgroundColor="#ECFDF5" BorderColor="#10B981" CornerRadius="10" IsVisible="False" HasShadow="False">
+            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                <Label Text="🔔" FontSize="18" VerticalOptions="Center" />
+                <Label x:Name="NotificationLabel" Text="Nueva notificación" TextColor="#065F46" FontAttributes="Bold" VerticalOptions="Center" LineBreakMode="WordWrap" WidthRequest="280" />
+            </HorizontalStackLayout>
+        </Frame>
+
+        <!-- Filtros de Viajes (Activos / Historial) -->
+        <Grid Grid.Row="2" ColumnDefinitions="*, *" Margin="15,5" ColumnSpacing="10">
+            <Button x:Name="BtnActiveFilter" Grid.Column="0" Text="📅 Activos" Clicked="OnFilterActiveClicked" BackgroundColor="#00B4D8" TextColor="White" CornerRadius="8" HeightRequest="40" FontAttributes="Bold" />
+            <Button x:Name="BtnPastFilter" Grid.Column="1" Text="📜 Historial" Clicked="OnFilterPastClicked" BackgroundColor="#F1F5F9" TextColor="#475569" CornerRadius="8" HeightRequest="40" FontAttributes="Bold" />
+        </Grid>
+
+        <!-- Contenedor Principal -->
+        <RefreshView x:Name="TripsRefreshView" Grid.Row="3" Refreshing="OnRefreshTrips">
+            <CollectionView x:Name="TripsCollectionView" Margin="15" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="30" Spacing="15" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="🏖️" FontSize="54" HorizontalOptions="Center" />
+                        <Label Text="Aún no tienes viajes registrados." FontAttributes="Bold" FontSize="18" TextColor="#0F172A" HorizontalOptions="Center" />
+                        <Label Text="Planifica tu primera aventura con el botón de arriba." TextColor="#64748B" FontSize="14" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <!-- Tarjetas Premium -->
+                        <Border Margin="0,0,0,14" Stroke="#E2E8F0" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" BackgroundColor="White" Padding="15">
+                            <Grid RowDefinitions="Auto, Auto" ColumnDefinitions="*, Auto" RowSpacing="12">
+                                <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="4">
+                                    <Label Text="{Binding Destination}" FontSize="18" FontAttributes="Bold" TextColor="#0F172A" />
+                                    <Label Text="{Binding StartDate, StringFormat='📅 Inicio: {0:dd/MM/yyyy}'}" FontSize="13" TextColor="#64748B" />
+                                    <Label Text="{Binding EndDate, StringFormat='📅 Fin: {0:dd/MM/yyyy}'}" FontSize="13" TextColor="#64748B" />
+                                </VerticalStackLayout>
+                                
+                                <Border Grid.Row="0" Grid.Column="1" Padding="8,4" Stroke="Transparent" BackgroundColor="#E0F2FE" VerticalOptions="Start" HorizontalOptions="End" StrokeShape="RoundRectangle 8">
+                                    <Label Text="{Binding Status}" FontSize="11" FontAttributes="Bold" TextColor="#0369A1" />
+                                </Border>
+
+                                <!-- Botones de Acción -->
+                                <HorizontalStackLayout Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Spacing="8" HorizontalOptions="End">
+                                    <Button Text="📋 Ver" Clicked="OnViewDetailsClicked" CommandParameter="{Binding .}" BackgroundColor="#00B4D8" TextColor="White" FontSize="11" HeightRequest="34" WidthRequest="75" CornerRadius="6" FontAttributes="Bold" />
+                                    <Button Text="✏️ Editar" Clicked="OnEditTripClicked" CommandParameter="{Binding .}" BackgroundColor="#F59E0B" TextColor="White" FontSize="11" HeightRequest="34" WidthRequest="75" CornerRadius="6" FontAttributes="Bold" />
+                                    <Button Text="🗑️ Eliminar" Clicked="OnDeleteTripClicked" CommandParameter="{Binding .}" BackgroundColor="#EF4444" TextColor="White" FontSize="11" HeightRequest="34" WidthRequest="75" CornerRadius="6" FontAttributes="Bold" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentPage>

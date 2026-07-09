@@ -1,0 +1,51 @@
+@model Viatix.Core.Entities.Expense
+
+@{
+    ViewData["Title"] = "Editar Gasto";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm rounded-4 border-0">
+                <div class="card-header bg-primary text-white rounded-top-4">
+                    <h4 class="mb-0">✏️ Editar Gasto</h4>
+                </div>
+                <div class="card-body p-4">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger rounded-3">
+                            <asp-validation-summary model-only="true" class="mb-0" />
+                        </div>
+                    }
+                    <form asp-action="Edit" method="post">
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="TripId" />
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label fw-semibold">Descripción del Gasto</label>
+                            <input asp-for="Description" class="form-control rounded-3" placeholder="Ej. Cena grupal de bienvenida" required />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Amount" class="form-label fw-semibold">Monto ($)</label>
+                            <input asp-for="Amount" class="form-control rounded-3" type="number" step="0.01" min="0.01" required />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Date" class="form-label fw-semibold">Fecha del Gasto</label>
+                            <input asp-for="Date" class="form-control rounded-3" type="date" required />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="PaidBy" class="form-label fw-semibold">Quién pagó</label>
+                            <input asp-for="PaidBy" class="form-control rounded-3" placeholder="Ej. Juan Pérez" required />
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <a href="javascript:history.back()" class="btn btn-outline-secondary flex-fill rounded-3">Cancelar</a>
+                            <button type="submit" class="btn btn-primary flex-fill rounded-3 fw-bold">💾 Guardar Cambios</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

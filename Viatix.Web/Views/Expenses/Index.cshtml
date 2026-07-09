@@ -1,0 +1,129 @@
+@model IEnumerable<Viatix.Core.Entities.Expense>
+@using Viatix.Web.Services
+
+@{
+    ViewData["Title"] = "Gastos y Finanzas";
+    var settlement = ViewBag.Settlement as ExpenseSettlementDto ?? new ExpenseSettlementDto();
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark mb-0">Control de Gastos y Finanzas</h2>
+        <a asp-action="Create" class="btn btn-primary d-flex align-items-center gap-2 rounded-3 px-3 shadow-sm">
+            <span>+ Registrar Nuevo Gasto</span>
+        </a>
+    </div>
+
+    <div class="row">
+        <!-- Columna Izquierda: Tabla de Gastos -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="mb-0 fw-bold">Rastreador de Gastos</h5>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Descripción</th>
+                                <th>Monto</th>
+                                <th>Fecha</th>
+                                <th>Pagado Por</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">No hay gastos registrados en este viaje aún.</td>
+                                </tr>
+                            }
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td><strong>@item.Description</strong></td>
+                                    <td class="text-danger fw-bold">$@item.Amount.ToString("N2")</td>
+                                    <td>@item.Date.ToString("dd/MM/yyyy")</td>
+                                    <td><span class="badge bg-secondary px-2 py-1.5 rounded-pill">@item.PaidBy</span></td>
+                                    <td class="text-center">
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger rounded-2">Eliminar</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Balance General y Splitwise -->
+        <div class="col-lg-4">
+            <!-- Card de Balance General -->
+            <div class="card border-0 shadow-sm rounded-3 mb-4 bg-primary text-white">
+                <div class="card-body p-4">
+                    <h6 class="text-white-50 text-uppercase fw-bold mb-2">Total Consolidado</h6>
+                    <h2 class="display-5 fw-bold mb-3">$@settlement.TotalAmount.ToString("N2")</h2>
+                    <div class="d-flex justify-content-between text-white-50 border-top border-white-10 pt-3">
+                        <span>Cuota por persona:</span>
+                        <span class="fw-bold text-white">$@settlement.SharePerPerson.ToString("N2")</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card de Quien Debe a Quien -->
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white border-0 pt-4 pb-2">
+                    <h5 class="fw-bold text-dark mb-0">💡 ¿Quién Debe a Quién?</h5>
+                </div>
+                <div class="card-body">
+                    @if (settlement.Transfers == null || !settlement.Transfers.Any())
+                    {
+                        <p class="text-muted text-center py-3 my-0">Todos los balances están al día. ¡No hay deudas pendientes!</p>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var transfer in settlement.Transfers)
+                            {
+                                <div class="p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="fw-bold text-danger">@transfer.From</span>
+                                        <span class="text-muted"> le debe a </span>
+                                        <span class="fw-bold text-success">@transfer.To</span>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="fs-5 fw-bold text-primary">$@transfer.Amount.ToString("N2")</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Desglose Individual de Saldos -->
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white border-0 pt-4 pb-0">
+                    <h5 class="fw-bold text-dark mb-0">Resumen de Participantes</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        @foreach (var p in settlement.Balances)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                <div>
+                                    <h6 class="mb-0 fw-bold">@p.Name</h6>
+                                    <span class="text-muted small">Pagó: $@p.Paid.ToString("N2")</span>
+                                </div>
+                                <span class="badge @(p.Net >= 0 ? "bg-success" : "bg-danger") px-3 py-2 rounded-pill">
+                                    @(p.Net >= 0 ? "+" : "")$@p.Net.ToString("N2")
+                                </span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
